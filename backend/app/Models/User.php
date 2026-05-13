@@ -17,11 +17,14 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_verified',
+        'verification_token',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'verification_token',
     ];
 
     protected function casts(): array
@@ -29,6 +32,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_verified' => 'boolean',
         ];
     }
 

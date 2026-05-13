@@ -10,7 +10,8 @@
       "Bash(node -e \"console.log\\(require\\('./package.json'\\).dependencies\\)\")",
       "Bash(php -l app/Http/Controllers/Api/AuthController.php)",
       "Bash(node *)",
-      "Bash(php -l routes/api.php)"
+      "Bash(php -l routes/api.php)",
+      "Bash(php -l app/Http/Controllers/Api/SocialAuthController.php)"
     ]
   }
 }

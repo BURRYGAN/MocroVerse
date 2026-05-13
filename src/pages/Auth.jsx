@@ -17,6 +17,8 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+  const [verifiedBanner, setVerifiedBanner] = useState(false);
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -40,6 +42,16 @@ export default function Auth() {
       () => setError("Social sign-in failed. Please try again."),
       0
     );
+    return () => clearTimeout(t);
+  }, [searchParams]);
+
+  // ?verified=true → show the post-verification success banner once.
+  useEffect(() => {
+    if (searchParams.get("verified") !== "true") return;
+    const t = setTimeout(() => {
+      setVerifiedBanner(true);
+      setIsLogin(true);
+    }, 0);
     return () => clearTimeout(t);
   }, [searchParams]);
 
@@ -95,14 +107,22 @@ export default function Auth() {
         isLogin ? "/api/login" : "/api/register",
         payload
       );
+
+      if (!isLogin) {
+        // Email verification flow — no token is returned; show the
+        // "Check your email" card instead of logging the user in.
+        setSuccess("");
+        setVerifiedBanner(false);
+        setEmailSent(true);
+        return;
+      }
+
       const { token, user, message } = response.data;
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
       setAuthToken(token);
       refreshEchoAuth();
-      setSuccess(
-        message || (isLogin ? "Login successful" : "Register successful")
-      );
+      setSuccess(message || "Login successful");
 
       if (navTimerRef.current) clearTimeout(navTimerRef.current);
       navTimerRef.current = setTimeout(() => {
@@ -214,6 +234,17 @@ export default function Auth() {
           </div>
 
           <div className="w-full max-w-md">
+            {emailSent ? (
+              <CheckEmailCard
+                email={email.trim().toLowerCase()}
+                onBack={() => {
+                  setEmailSent(false);
+                  setIsLogin(true);
+                  setPassword("");
+                  setConfirmPassword("");
+                }}
+              />
+            ) : (
             <div className="panel-strong relative overflow-hidden p-6 sm:p-8">
               <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" />
               <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-violet-600/20 blur-3xl" />
@@ -346,6 +377,18 @@ export default function Auth() {
                     />
                   )}
 
+                  {verifiedBanner && isLogin && (
+                    <div className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-100 shadow-[0_0_25px_rgba(16,185,129,0.25)]">
+                      <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/30 text-emerald-100">
+                        <CheckGlyph className="h-3 w-3" />
+                      </span>
+                      <span>
+                        Account activated! You can now login.{" "}
+                        <span aria-hidden>✅</span>
+                      </span>
+                    </div>
+                  )}
+
                   {error && (
                     <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
                       {error}
@@ -421,6 +464,7 @@ export default function Auth() {
                 </div>
               </div>
             </div>
+            )}
 
             <p className="mt-4 text-center text-[10px] uppercase tracking-[0.22em] text-zinc-600">
               Protected by Sanctum · Tokens stored locally
@@ -445,6 +489,49 @@ function Field({ icon, rightSlot, ...inputProps }) {
         className="flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-500"
       />
       {rightSlot}
+    </div>
+  );
+}
+
+function CheckEmailCard({ email, onBack }) {
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-[#2E75B6]/40 bg-[#1E3A5F] p-7 text-center shadow-[0_30px_120px_rgba(0,0,0,0.55)]">
+      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.25]" />
+      <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#2E75B6]/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-[#2E75B6]/30 blur-3xl" />
+
+      <div className="relative">
+        <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[#2E75B6]/25 text-3xl ring-2 ring-[#2E75B6]/50 shadow-[0_0_45px_rgba(46,117,182,0.55)]">
+          <span aria-hidden>📧</span>
+        </div>
+
+        <h1 className="display-font text-2xl font-extrabold tracking-[0.08em] text-white">
+          Check your email!
+        </h1>
+
+        <p className="mt-3 text-sm text-[#bfdbfe]">
+          We sent an activation link to
+        </p>
+        <p className="mt-1 break-all font-mono text-base font-bold tracking-wider text-white">
+          {email || "your inbox"}
+        </p>
+
+        <p className="mt-4 text-xs leading-relaxed text-[#9ec5f0]">
+          Click the link in your email to activate your MocroVerse account.
+        </p>
+
+        <div className="mt-6 rounded-xl border border-[#2E75B6]/40 bg-[#0f223a]/80 px-3 py-2 text-[11px] text-[#9ec5f0]">
+          Tip: check your spam folder if you don&rsquo;t see it within a minute.
+        </div>
+
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-6 inline-flex items-center gap-2 rounded-xl border border-[#2E75B6]/60 bg-[#2E75B6]/20 px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white transition hover:bg-[#2E75B6]/30"
+        >
+          Back to sign in
+        </button>
+      </div>
     </div>
   );
 }

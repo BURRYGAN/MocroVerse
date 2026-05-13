@@ -33,6 +33,9 @@ Route::get('/auth/discord/callback', [SocialAuthController::class, 'handleDiscor
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
+// Public — clicked from a verification email
+Route::get('/auth/verify/{token}', [AuthController::class, 'verify']);
+
 /* -------------------------------------------------------------------------- */
 /*  Authenticated                                                              */
 /*                                                                             */

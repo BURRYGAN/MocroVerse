@@ -67,7 +67,12 @@ class SocialAuthController extends Controller
                 'email' => $email,
                 'password' => Hash::make(Str::random(40)),
                 'role' => 'user',
+                // Discord / Google have already verified this email for us.
+                'is_verified' => true,
             ]);
+        } elseif (! $user->is_verified) {
+            // First successful OAuth → trust the provider, mark verified.
+            $user->forceFill(['is_verified' => true, 'verification_token' => null])->save();
         }
 
         // Ensure a profile exists; capture provider avatar on first contact.
