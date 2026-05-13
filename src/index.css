@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------- Leaflet overrides --------------------------- */
+.leaflet-container {
+  background: #05070d;
+  font-family: 'Inter', system-ui, sans-serif;
+  outline: none;
+}
+.leaflet-control-zoom a {
+  background: rgba(10, 13, 22, 0.85) !important;
+  color: #e5e7eb !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(8px);
+}
+.leaflet-control-zoom a:hover {
+  background: rgba(124, 58, 237, 0.25) !important;
+  color: #fff !important;
+}
+.leaflet-control-attribution {
+  background: rgba(10, 13, 22, 0.7) !important;
+  color: #71717a !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: #67e8f9 !important;
+}
+
+/* Popup */
+.leaflet-popup-content-wrapper {
+  background: rgba(10, 13, 22, 0.95) !important;
+  color: #e5e7eb !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55), 0 0 30px rgba(124, 58, 237, 0.2) !important;
+  backdrop-filter: blur(10px);
+}
+.leaflet-popup-content {
+  margin: 14px 16px !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.leaflet-popup-tip {
+  background: rgba(10, 13, 22, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+}
+.leaflet-popup-close-button {
+  color: #a1a1aa !important;
+  padding: 6px 8px !important;
+}
+.leaflet-popup-close-button:hover {
+  color: #fff !important;
+}
+
+/* Neon pin */
+.mv-pin-wrap {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -100%);
+}
+.mv-pin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #7c3aed, #d946ef 55%, #22d3ee);
+  color: #ffffff;
+  font-weight: 800;
+  font-family: 'Orbitron', 'Rajdhani', 'Inter', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 0 0 2px rgba(34, 211, 238, 0.4),
+    0 0 28px rgba(124, 58, 237, 0.65),
+    0 6px 18px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+.mv-pin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9999px;
+}
+.mv-pin-online {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: #34d399;
+  border-radius: 9999px;
+  border: 2px solid #0a0d16;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
+}
+.mv-pin-tail {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(135deg, #d946ef, #22d3ee);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 14px rgba(124, 58, 237, 0.6);
+}
+.mv-pin-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid rgba(34, 211, 238, 0.45);
+  animation: mvPulse 2.2s ease-out infinite;
+}
+@keyframes mvPulse {
+  0%   { transform: scale(0.85); opacity: 0.8; }
+  100% { transform: scale(1.6);  opacity: 0;   }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #05070d;
+  color: #e5e7eb;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(124, 58, 237, 0.45);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #1f2435, #11151f);
+  border-radius: 999px;
+  border: 2px solid #05070d;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #2a3147, #1a1f2e);
+}
+
+@layer components {
+  .display-font {
+    font-family: 'Orbitron', 'Rajdhani', 'Inter', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-white/5 bg-white/[0.03] backdrop-blur-sm;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 1px 0 rgba(0, 0, 0, 0.4);
+  }
+
+  .panel-strong {
+    @apply rounded-2xl border border-white/10 bg-zinc-900/70 backdrop-blur;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06];
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-300;
+  }
+
+  .kbd {
+    @apply inline-flex h-5 min-w-[20px] items-center justify-center rounded-md border border-white/10 bg-white/[0.04] px-1.5 font-mono text-[10px] text-zinc-300;
+  }
+
+  .section-heading {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(90deg, #c4b5fd 0%, #f0abfc 50%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-app {
+    background-color: #05070d;
+    background-image:
+      radial-gradient(80% 50% at 0% 0%, rgba(124, 58, 237, 0.10), transparent 60%),
+      radial-gradient(60% 50% at 100% 100%, rgba(34, 211, 238, 0.08), transparent 60%);
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(124, 58, 237, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+
+  .ring-brand {
+    box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 0 24px rgba(34, 211, 238, 0.15);
+  }
+}

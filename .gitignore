@@ -1,0 +1,23 @@
+# Dependencies
+/node_modules
+/vendor
+
+# Environment files
+.env
+.env.local
+
+# Build files
+/dist
+/public/build
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# Laravel
+/storage/*.key
+/bootstrap/cache/*.php
+
+# OS files
+.DS_Store
+Thumbs.db

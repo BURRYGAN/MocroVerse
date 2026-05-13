@@ -1,0 +1,519 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import logo from "../assets/logo.png";
+import api, { API_URL, setAuthToken } from "../services/api";
+import { refreshEchoAuth } from "../services/echo";
+
+export default function Auth() {
+  const [isLogin, setIsLogin] = useState(true);
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      setAuthToken(token);
+      navigate("/");
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    if (searchParams.get("error") === "oauth") {
+      setError("Social sign-in failed. Please try again.");
+    }
+  }, [searchParams]);
+
+  const resetMessages = () => {
+    setError("");
+    setSuccess("");
+  };
+
+  const beginOAuth = (provider) => {
+    const base = (API_URL || "").replace(/\/$/, "");
+    window.location.href = `${base}/api/auth/${provider}/redirect`;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    resetMessages();
+
+    if (!email || !password) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+    if (!isLogin) {
+      if (!name.trim()) {
+        setError("Username is required.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        return;
+      }
+    }
+
+    setLoading(true);
+    try {
+      let response;
+      if (isLogin) {
+        response = await api.post("/api/login", { email, password });
+      } else {
+        response = await api.post("/api/register", { name, email, password });
+      }
+      const { token, user, message } = response.data;
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      setAuthToken(token);
+      refreshEchoAuth();
+      setSuccess(message || (isLogin ? "Login successful" : "Register successful"));
+
+      setTimeout(() => {
+        if (user.role === "admin" || user.role === "moderator") {
+          navigate("/admin");
+        } else {
+          navigate("/");
+        }
+      }, 600);
+    } catch (err) {
+      if (err.response?.data?.message) setError(err.response.data.message);
+      else if (err.response?.data?.errors) {
+        const firstError = Object.values(err.response.data.errors)[0]?.[0];
+        setError(firstError || "Something went wrong.");
+      } else setError("Server error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="relative flex min-h-screen overflow-hidden bg-ink-950 text-white">
+      {/* Ambient background */}
+      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.45]" />
+      <div className="pointer-events-none absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full bg-violet-600/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-3xl" />
+
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-stretch lg:grid-cols-[1.05fr_1fr]">
+        {/* Hero / brand side */}
+        <aside className="relative hidden flex-col justify-between px-12 py-12 lg:flex">
+          <div className="flex items-center gap-3">
+            <div className="relative h-11 w-11 shrink-0">
+              <span className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-40 blur-md" />
+              <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
+                <img src={logo} alt="" className="h-7 w-7" />
+              </span>
+            </div>
+            <div>
+              <h2 className="display-font text-base font-extrabold tracking-[0.22em]">
+                MOCRO<span className="text-gradient">VERSE</span>
+              </h2>
+              <p className="-mt-0.5 text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-500">
+                Moroccan Gaming Network
+              </p>
+            </div>
+          </div>
+
+          <div className="my-auto max-w-md">
+            <span className="chip border-cyan-500/30 text-cyan-200">
+              <SparkleGlyph className="h-3 w-3" />
+              The Moroccan gaming universe
+            </span>
+            <h1 className="display-font mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight">
+              Squad up.{" "}
+              <span className="text-gradient">Game on.</span>
+            </h1>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
+              Realtime chat, tournaments, clips, and LFG party codes — all in one
+              dark neon arena built for Moroccan gamers.
+            </p>
+
+            <ul className="mt-8 space-y-3 text-sm">
+              <Feature label="Realtime chat over Pusher" />
+              <Feature label="Drop party codes on the LFG board" />
+              <Feature label="Upload clips, react, climb the feed" />
+              <Feature label="Login with Discord or Google in one tap" />
+            </ul>
+          </div>
+
+          <div className="text-[11px] uppercase tracking-[0.22em] text-zinc-600">
+            © {new Date().getFullYear()} MocroVerse · Built in Morocco
+          </div>
+        </aside>
+
+        {/* Form side */}
+        <main className="flex items-center justify-center px-4 py-10 sm:px-8 lg:px-12">
+          {/* Mobile compact brand row */}
+          <div className="absolute left-1/2 top-6 -translate-x-1/2 lg:hidden">
+            <div className="flex items-center gap-2">
+              <div className="relative h-8 w-8 shrink-0">
+                <span className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-40 blur-md" />
+                <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
+                  <img src={logo} alt="" className="h-5 w-5" />
+                </span>
+              </div>
+              <span className="display-font text-sm font-extrabold tracking-[0.22em]">
+                MOCRO<span className="text-gradient">VERSE</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="w-full max-w-md">
+            <div className="panel-strong relative overflow-hidden p-6 sm:p-8">
+              <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" />
+              <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-violet-600/20 blur-3xl" />
+
+              <div className="relative">
+                <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+                  {isLogin ? "Sign in" : "Create account"}
+                </div>
+                <h1 className="display-font text-2xl font-extrabold tracking-wide sm:text-3xl">
+                  {isLogin ? (
+                    <>
+                      Welcome <span className="text-gradient">back</span>
+                    </>
+                  ) : (
+                    <>
+                      Join the <span className="text-gradient">arena</span>
+                    </>
+                  )}
+                </h1>
+                <p className="mt-1 text-xs text-zinc-500">
+                  {isLogin
+                    ? "Enter your credentials to continue."
+                    : "Build your player profile in a minute."}
+                </p>
+
+                {/* Tabs */}
+                <div className="mt-5 inline-flex rounded-2xl border border-white/10 bg-white/[0.04] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLogin(true);
+                      resetMessages();
+                    }}
+                    className={`relative rounded-xl px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                      isLogin ? "text-white" : "text-zinc-500 hover:text-zinc-200"
+                    }`}
+                  >
+                    {isLogin && (
+                      <span className="absolute inset-0 -z-0 rounded-xl bg-gradient-to-r from-violet-600/30 to-cyan-500/20 ring-1 ring-inset ring-cyan-500/30" />
+                    )}
+                    <span className="relative">Login</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLogin(false);
+                      resetMessages();
+                    }}
+                    className={`relative rounded-xl px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                      !isLogin ? "text-white" : "text-zinc-500 hover:text-zinc-200"
+                    }`}
+                  >
+                    {!isLogin && (
+                      <span className="absolute inset-0 -z-0 rounded-xl bg-gradient-to-r from-violet-600/30 to-cyan-500/20 ring-1 ring-inset ring-cyan-500/30" />
+                    )}
+                    <span className="relative">Register</span>
+                  </button>
+                </div>
+
+                <form
+                  className="mt-6 space-y-3.5"
+                  onSubmit={handleSubmit}
+                  autoComplete="off"
+                  noValidate
+                >
+                  {!isLogin && (
+                    <Field
+                      icon={<UserGlyph className="h-4 w-4" />}
+                      type="text"
+                      placeholder="Username"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="off"
+                      name="mv_username"
+                      spellCheck={false}
+                    />
+                  )}
+
+                  <Field
+                    icon={<MailGlyph className="h-4 w-4" />}
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="off"
+                    name="mv_user_email"
+                    spellCheck={false}
+                    inputMode="email"
+                  />
+
+                  <Field
+                    icon={<LockGlyph className="h-4 w-4" />}
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    name="mv_pw"
+                    rightSlot={
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="text-zinc-400 transition hover:text-zinc-200"
+                        tabIndex={-1}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? (
+                          <EyeOffGlyph className="h-4 w-4" />
+                        ) : (
+                          <EyeGlyph className="h-4 w-4" />
+                        )}
+                      </button>
+                    }
+                  />
+
+                  {!isLogin && (
+                    <Field
+                      icon={<LockGlyph className="h-4 w-4" />}
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Confirm password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      autoComplete="new-password"
+                      name="mv_pw_confirm"
+                    />
+                  )}
+
+                  {error && (
+                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                      {error}
+                    </div>
+                  )}
+                  {success && (
+                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+                      {success}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="group relative mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white transition active:translate-y-px disabled:opacity-60"
+                  >
+                    <span className="absolute inset-0 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500" />
+                    <span className="absolute -inset-px rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-400 to-cyan-400 opacity-50 blur-md transition group-hover:opacity-90" />
+                    <span className="absolute inset-0 overflow-hidden rounded-2xl">
+                      <span className="absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-white/20 opacity-0 transition-all duration-700 group-hover:left-full group-hover:opacity-100" />
+                    </span>
+                    <span className="relative">
+                      {loading
+                        ? "Please wait…"
+                        : isLogin
+                        ? "Sign in"
+                        : "Create account"}
+                    </span>
+                  </button>
+                </form>
+
+                <div className="my-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/10" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-zinc-500">
+                    or continue with
+                  </span>
+                  <div className="h-px flex-1 bg-white/10" />
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => beginOAuth("discord")}
+                    className="group inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold tracking-wide text-white shadow-[0_0_25px_rgba(88,101,242,0.35)] transition hover:opacity-95 active:translate-y-px"
+                    style={{ backgroundColor: "#5865F2" }}
+                  >
+                    <DiscordLogo className="h-5 w-5" />
+                    Discord
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => beginOAuth("google")}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold tracking-wide text-zinc-800 shadow-[0_0_25px_rgba(255,255,255,0.08)] transition hover:bg-zinc-50 active:translate-y-px"
+                  >
+                    <GoogleLogo className="h-5 w-5" />
+                    Google
+                  </button>
+                </div>
+
+                <div className="mt-6 text-center text-xs text-zinc-500">
+                  {isLogin ? "No account yet?" : "Already have an account?"}{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsLogin(!isLogin);
+                      resetMessages();
+                    }}
+                    className="font-semibold text-cyan-300 transition hover:text-cyan-200"
+                  >
+                    {isLogin ? "Register now" : "Sign in"}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-4 text-center text-[10px] uppercase tracking-[0.22em] text-zinc-600">
+              Protected by Sanctum · Tokens stored locally
+            </p>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Small UI bits                                                              */
+/* -------------------------------------------------------------------------- */
+
+function Field({ icon, rightSlot, ...inputProps }) {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-ink-950/60 px-3 py-2 transition focus-within:border-cyan-500/40 focus-within:ring-2 focus-within:ring-cyan-500/10">
+      <span className="text-zinc-500">{icon}</span>
+      <input
+        {...inputProps}
+        className="flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-500"
+      />
+      {rightSlot}
+    </div>
+  );
+}
+
+function Feature({ label }) {
+  return (
+    <li className="flex items-center gap-3 text-zinc-300">
+      <span className="grid h-7 w-7 place-items-center rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-200">
+        <CheckGlyph className="h-3.5 w-3.5" />
+      </span>
+      <span>{label}</span>
+    </li>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Inline icons                                                               */
+/* -------------------------------------------------------------------------- */
+
+const SVG = {
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+};
+
+function MailGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+function LockGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+
+function UserGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+    </svg>
+  );
+}
+
+function EyeGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function EyeOffGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <path d="M3 3l18 18" />
+      <path d="M10.5 6.2A10 10 0 0 1 22 12s-1.6 3.2-5 5.3" />
+      <path d="M6.4 7.6A11.8 11.8 0 0 0 2 12s3.5 7 10 7c1.6 0 3.1-.4 4.5-1" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+    </svg>
+  );
+}
+
+function CheckGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <path d="m5 13 4 4 10-10" />
+    </svg>
+  );
+}
+
+function SparkleGlyph(props) {
+  return (
+    <svg {...SVG} {...props}>
+      <path d="M12 3v5M12 16v5M3 12h5M16 12h5" />
+      <path d="m6 6 3 3M15 15l3 3M18 6l-3 3M9 15l-3 3" />
+    </svg>
+  );
+}
+
+function DiscordLogo(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M20.317 4.369A19.79 19.79 0 0 0 16.558 3a14.74 14.74 0 0 0-.65 1.34 18.27 18.27 0 0 0-5.485 0A14.4 14.4 0 0 0 9.77 3 19.74 19.74 0 0 0 6.013 4.369C2.91 8.965 2.087 13.45 2.498 17.872a19.93 19.93 0 0 0 5.997 3.034c.485-.66.916-1.36 1.287-2.094a12.94 12.94 0 0 1-2.026-.972c.17-.124.337-.253.498-.386 3.89 1.804 8.099 1.804 11.94 0 .163.133.33.262.498.386-.65.385-1.33.713-2.028.973.371.733.802 1.434 1.287 2.093a19.86 19.86 0 0 0 6.001-3.034c.482-5.177-.815-9.62-3.685-13.503ZM9.51 15.328c-1.182 0-2.157-1.085-2.157-2.418 0-1.333.953-2.42 2.157-2.42 1.21 0 2.179 1.094 2.158 2.42 0 1.333-.953 2.418-2.158 2.418Zm4.98 0c-1.182 0-2.157-1.085-2.157-2.418 0-1.333.952-2.42 2.157-2.42 1.21 0 2.18 1.094 2.158 2.42 0 1.333-.948 2.418-2.158 2.418Z" />
+    </svg>
+  );
+}
+
+function GoogleLogo(props) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden {...props}>
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.86-.07-1.49-.22-2.15H12v3.85h6.6c-.13 1.07-.85 2.69-2.45 3.78l-.02.15 3.55 2.75.25.02c2.26-2.09 3.56-5.16 3.56-8.4Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.92l-3.78-2.92c-1.02.71-2.39 1.21-4.15 1.21-3.17 0-5.86-2.09-6.82-4.98l-.14.01-3.69 2.86-.05.13C2.97 21.45 7.13 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.18 14.39A7.4 7.4 0 0 1 4.77 12c0-.83.15-1.63.4-2.39l-.01-.16L1.42 6.55l-.12.06A11.94 11.94 0 0 0 0 12c0 1.94.47 3.78 1.3 5.39l3.88-3Z"
+      />
+      <path
+        fill="#EB4335"
+        d="M12 4.74c2.25 0 3.77.97 4.63 1.78l3.39-3.31C17.94 1.21 15.24 0 12 0 7.13 0 2.97 2.55 1.3 6.61l3.87 3c.97-2.89 3.66-4.87 6.83-4.87Z"
+      />
+    </svg>
+  );
+}
