@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LfgController;
 use App\Http\Controllers\Api\MapController;
@@ -7,35 +8,57 @@ use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReelController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SocialAuthController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/test', function () {
     return response()->json([
-        'message' => 'MocroVerse API is working'
+        'message' => 'MocroVerse API is working',
     ]);
 });
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+/* -------------------------------------------------------------------------- */
+/*  Public — auth + OAuth                                                      */
+/*                                                                             */
+/*  Throttled to slow down credential-stuffing and mass-registration spam.     */
+/* -------------------------------------------------------------------------- */
+Route::middleware('throttle:10,1')->group(function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+});
 
 Route::get('/auth/discord/redirect', [SocialAuthController::class, 'redirectToDiscord']);
 Route::get('/auth/discord/callback', [SocialAuthController::class, 'handleDiscordCallback']);
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
+/* -------------------------------------------------------------------------- */
+/*  Authenticated                                                              */
+/*                                                                             */
+/*  cache.headers:30 only attaches Cache-Control on safe GETs (no-op on        */
+/*  POST/PUT/DELETE — see App\Http\Middleware\CacheResponseHeaders).           */
+/* -------------------------------------------------------------------------- */
 Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
 
+    // Account
+    Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/password', [AuthController::class, 'changePassword']);
+    Route::get('/profile', [ProfileController::class, 'getProfile']);
+    Route::post('/profile', [ProfileController::class, 'updateProfile']);
+
+    // Social graph
     Route::post('/friends/request', [FriendController::class, 'sendRequest']);
     Route::post('/friends/respond/{id}', [FriendController::class, 'respondRequest']);
     Route::get('/friends', [FriendController::class, 'listFriends']);
     Route::get('/friends/pending', [FriendController::class, 'pendingRequests']);
 
+    // Chat
     Route::post('/messages', [MessageController::class, 'sendMessage']);
     Route::get('/messages/{userId}', [MessageController::class, 'getConversation']);
 
+    // Reels
     Route::get('/reels', [ReelController::class, 'index']);
     Route::post('/reels', [ReelController::class, 'store']);
     Route::get('/reels/{id}', [ReelController::class, 'show']);
@@ -49,28 +72,29 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
     // Map — city-center coordinates only, never exact user location.
     Route::get('/map/gamers', [MapController::class, 'gamers']);
 
+    // LFG
     Route::get('/lfg', [LfgController::class, 'index']);
     Route::post('/lfg', [LfgController::class, 'store']);
     Route::delete('/lfg/{id}', [LfgController::class, 'destroy']);
 
+    // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 
-    Route::get('/me', [AuthController::class, 'me']);
-    Route::post('/logout', [AuthController::class, 'logout']);
+    // Reports
+    Route::post('/reports', [ReportController::class, 'store']);
 
-    Route::get('/profile', [ProfileController::class, 'getProfile']);
-    Route::post('/profile', [ProfileController::class, 'updateProfile']);
+    // Role-gated debug endpoints
+    Route::middleware('role:admin')->get('/admin-only', function () {
+        return response()->json(['message' => 'Welcome Admin']);
+    });
+    Route::middleware('role:admin,moderator')->get('/staff-only', function () {
+        return response()->json(['message' => 'Welcome Staff']);
+    });
 
-    Route::middleware(['auth:sanctum', 'role:admin'])->get('/admin-only', function () {
-    return response()->json(['message' => 'Welcome Admin']);});
-
-    Route::middleware(['auth:sanctum', 'role:admin,moderator'])->get('/staff-only', function () {
-    return response()->json(['message' => 'Welcome Staff']);});
-
-    Route::middleware('auth:sanctum')->post('/reports', [ReportController::class, 'store']);
-
-    Route::middleware(['auth:sanctum', 'role:admin,moderator'])->get('/admin/reports', [ReportController::class, 'index']);
-
-    Route::middleware(['auth:sanctum', 'role:admin,moderator'])->put('/admin/reports/{id}', [ReportController::class, 'updateStatus']);
+    // Moderation
+    Route::middleware('role:admin,moderator')->group(function () {
+        Route::get('/admin/reports', [ReportController::class, 'index']);
+        Route::put('/admin/reports/{id}', [ReportController::class, 'updateStatus']);
+    });
 });

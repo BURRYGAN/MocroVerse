@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import logo from "../assets/logo.png";
 import api, { API_URL, setAuthToken } from "../services/api";
 import { refreshEchoAuth } from "../services/echo";
+import { passwordStrength } from "../utils/password";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -19,20 +20,35 @@ export default function Auth() {
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const navTimerRef = useRef(null);
 
+  // If a token already exists, jump to the app. Deferred via setTimeout so
+  // React 19's set-state-in-effect rule stays happy and we don't navigate
+  // synchronously during the first render commit.
   useEffect(() => {
     const token = localStorage.getItem("token");
-    if (token) {
-      setAuthToken(token);
-      navigate("/");
-    }
+    if (!token) return;
+    setAuthToken(token);
+    const t = setTimeout(() => navigate("/", { replace: true }), 0);
+    return () => clearTimeout(t);
   }, [navigate]);
 
+  // ?error=oauth → show the social-sign-in error banner once.
   useEffect(() => {
-    if (searchParams.get("error") === "oauth") {
-      setError("Social sign-in failed. Please try again.");
-    }
+    if (searchParams.get("error") !== "oauth") return;
+    const t = setTimeout(
+      () => setError("Social sign-in failed. Please try again."),
+      0
+    );
+    return () => clearTimeout(t);
   }, [searchParams]);
+
+  // Clean up the post-success navigation timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+    };
+  }, []);
 
   const resetMessages = () => {
     setError("");
@@ -44,17 +60,24 @@ export default function Auth() {
     window.location.href = `${base}/api/auth/${provider}/redirect`;
   };
 
+  const strength = useMemo(() => passwordStrength(password), [password]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     resetMessages();
 
-    if (!email || !password) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
       setError("Please fill in all required fields.");
       return;
     }
     if (!isLogin) {
       if (!name.trim()) {
         setError("Username is required.");
+        return;
+      }
+      if (!strength.valid) {
+        setError("Your password doesn't meet the security rules below.");
         return;
       }
       if (password !== confirmPassword) {
@@ -65,24 +88,29 @@ export default function Auth() {
 
     setLoading(true);
     try {
-      let response;
-      if (isLogin) {
-        response = await api.post("/api/login", { email, password });
-      } else {
-        response = await api.post("/api/register", { name, email, password });
-      }
+      const payload = isLogin
+        ? { email: cleanEmail, password }
+        : { name: name.trim(), email: cleanEmail, password };
+      const response = await api.post(
+        isLogin ? "/api/login" : "/api/register",
+        payload
+      );
       const { token, user, message } = response.data;
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
       setAuthToken(token);
       refreshEchoAuth();
-      setSuccess(message || (isLogin ? "Login successful" : "Register successful"));
+      setSuccess(
+        message || (isLogin ? "Login successful" : "Register successful")
+      );
 
-      setTimeout(() => {
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+      navTimerRef.current = setTimeout(() => {
+        navTimerRef.current = null;
         if (user.role === "admin" || user.role === "moderator") {
-          navigate("/admin");
+          navigate("/admin", { replace: true });
         } else {
-          navigate("/");
+          navigate("/", { replace: true });
         }
       }, 600);
     } catch (err) {
@@ -94,6 +122,24 @@ export default function Auth() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Clear stale errors as soon as the user edits any credential.
+  const onEmailChange = (e) => {
+    setEmail(e.target.value);
+    if (error) setError("");
+  };
+  const onPasswordChange = (e) => {
+    setPassword(e.target.value);
+    if (error) setError("");
+  };
+  const onNameChange = (e) => {
+    setName(e.target.value);
+    if (error) setError("");
+  };
+  const onConfirmChange = (e) => {
+    setConfirmPassword(e.target.value);
+    if (error) setError("");
   };
 
   return (
@@ -240,7 +286,7 @@ export default function Auth() {
                       type="text"
                       placeholder="Username"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={onNameChange}
                       autoComplete="off"
                       name="mv_username"
                       spellCheck={false}
@@ -252,7 +298,7 @@ export default function Auth() {
                     type="email"
                     placeholder="Email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={onEmailChange}
                     autoComplete="off"
                     name="mv_user_email"
                     spellCheck={false}
@@ -264,7 +310,7 @@ export default function Auth() {
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={onPasswordChange}
                     autoComplete="new-password"
                     name="mv_pw"
                     rightSlot={
@@ -285,12 +331,16 @@ export default function Auth() {
                   />
 
                   {!isLogin && (
+                    <PasswordRequirements strength={strength} />
+                  )}
+
+                  {!isLogin && (
                     <Field
                       icon={<LockGlyph className="h-4 w-4" />}
                       type={showPassword ? "text" : "password"}
                       placeholder="Confirm password"
                       value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onChange={onConfirmChange}
                       autoComplete="new-password"
                       name="mv_pw_confirm"
                     />
@@ -309,7 +359,7 @@ export default function Auth() {
 
                   <button
                     type="submit"
-                    disabled={loading}
+                    disabled={loading || (!isLogin && !strength.valid)}
                     className="group relative mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white transition active:translate-y-px disabled:opacity-60"
                   >
                     <span className="absolute inset-0 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500" />
@@ -395,6 +445,68 @@ function Field({ icon, rightSlot, ...inputProps }) {
         className="flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-500"
       />
       {rightSlot}
+    </div>
+  );
+}
+
+function PasswordRequirements({ strength }) {
+  const { score, total, checks } = strength;
+  const pct = Math.round((score / total) * 100);
+  const tone =
+    score === total
+      ? "from-emerald-400 to-cyan-400"
+      : score >= 2
+      ? "from-amber-400 to-fuchsia-500"
+      : "from-rose-500 to-amber-400";
+  const label =
+    score === 0
+      ? "Set a password"
+      : score < total
+      ? `${score}/${total} rules met`
+      : "Password looks strong";
+  return (
+    <div className="rounded-xl border border-white/10 bg-ink-950/60 px-3 py-3">
+      <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.16em]">
+        <span className="text-zinc-300">Password security</span>
+        <span
+          className={`${
+            score === total ? "text-emerald-300" : "text-zinc-400"
+          }`}
+        >
+          {label}
+        </span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+        <div
+          className={`h-full bg-gradient-to-r ${tone} transition-[width]`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        {checks.map((c) => (
+          <li
+            key={c.id}
+            className={`flex items-center gap-2 text-[11px] transition ${
+              c.pass ? "text-emerald-300" : "text-zinc-400"
+            }`}
+          >
+            <span
+              className={`grid h-4 w-4 place-items-center rounded-full border ${
+                c.pass
+                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                  : "border-white/10 bg-white/[0.04] text-zinc-500"
+              }`}
+            >
+              {c.pass ? (
+                <CheckGlyph className="h-2.5 w-2.5" />
+              ) : (
+                <span className="block h-1 w-1 rounded-full bg-current" />
+              )}
+            </span>
+            <span>{c.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

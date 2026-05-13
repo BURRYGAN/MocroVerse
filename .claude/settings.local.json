@@ -7,7 +7,10 @@
       "Bash(php artisan *)",
       "Bash(composer require *)",
       "Bash(npm install *)",
-      "Bash(node -e \"console.log\\(require\\('./package.json'\\).dependencies\\)\")"
+      "Bash(node -e \"console.log\\(require\\('./package.json'\\).dependencies\\)\")",
+      "Bash(php -l app/Http/Controllers/Api/AuthController.php)",
+      "Bash(node *)",
+      "Bash(php -l routes/api.php)"
     ]
   }
 }
