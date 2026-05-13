@@ -1286,6 +1286,9 @@ export default function Reels() {
   const me = getUser();
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
   const [error, setError] = useState("");
   const [muted, setMuted] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -1310,25 +1313,84 @@ export default function Reels() {
 
   const scrollRef = useRef(null);
   const cardRefs = useRef([]);
+  const sentinelRef = useRef(null);
+  const loadingMoreRef = useRef(false);
+
+  /**
+   * Fetches one page of reels. Replaces the list when `pageNum === 1`, otherwise
+   * appends. The backend returns { data, meta }, but we also keep a legacy
+   * fallback in case an older response shape is cached somewhere.
+   */
+  const fetchPage = useCallback(async (pageNum) => {
+    const res = await api.get("/api/reels", { params: { page: pageNum } });
+    const body = res.data || {};
+    const data = Array.isArray(body) ? body : body.data || [];
+    const meta = body.meta || {
+      current_page: pageNum,
+      last_page: Array.isArray(body) ? pageNum : pageNum,
+    };
+    return { data, meta };
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await api.get("/api/reels");
-      const data = res.data?.data || res.data || [];
-      setReels(Array.isArray(data) ? data : []);
+      const { data, meta } = await fetchPage(1);
+      setReels(data);
+      setPage(meta.current_page || 1);
+      setLastPage(meta.last_page || 1);
       setActiveIndex(0);
     } catch (err) {
       setError(err?.response?.data?.message || "Could not load reels.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetchPage]);
+
+  const loadMore = useCallback(async () => {
+    if (loadingMoreRef.current) return;
+    if (page >= lastPage) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      const next = page + 1;
+      const { data, meta } = await fetchPage(next);
+      // Drop duplicates if the server happens to return a row we already have.
+      setReels((prev) => {
+        const seen = new Set(prev.map((r) => r.id));
+        const fresh = data.filter((r) => !seen.has(r.id));
+        return prev.concat(fresh);
+      });
+      setPage(meta.current_page || next);
+      setLastPage(meta.last_page || next);
+    } catch (err) {
+      setError(err?.response?.data?.message || "Could not load more reels.");
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [fetchPage, page, lastPage]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // IntersectionObserver on the bottom sentinel: load more when it scrolls in.
+  useEffect(() => {
+    const root = scrollRef.current;
+    const target = sentinelRef.current;
+    if (!root || !target) return;
+    if (page >= lastPage) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadMore();
+      },
+      { root, rootMargin: "200px", threshold: 0 }
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, [page, lastPage, loadMore, reels.length]);
 
   // IntersectionObserver to pick active reel
   useEffect(() => {
@@ -1660,6 +1722,32 @@ export default function Reels() {
                 />
               </div>
             ))}
+
+            {/* Infinite-scroll sentinel + status row */}
+            {reels.length > 0 && (
+              <div
+                ref={sentinelRef}
+                className="snap-end flex h-24 w-full items-center justify-center bg-black text-xs text-zinc-500"
+              >
+                {loadingMore ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-70" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
+                    </span>
+                    Loading more reels…
+                  </span>
+                ) : page >= lastPage ? (
+                  <span className="uppercase tracking-[0.18em] text-zinc-600">
+                    No more reels
+                  </span>
+                ) : (
+                  <span className="uppercase tracking-[0.18em] text-zinc-600">
+                    Scroll for more
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

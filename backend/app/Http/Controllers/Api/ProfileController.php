@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Profile;
+use App\Support\ImageCompressor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -55,8 +56,10 @@ class ProfileController extends Controller
             if ($profile->avatar && ! preg_match('/^https?:\/\//i', $profile->avatar)) {
                 Storage::disk('public')->delete($profile->avatar);
             }
-            $payload['avatar'] = $request->file('avatar')
-                ->store("avatars/{$userId}", 'public');
+            $payload['avatar'] = ImageCompressor::storeAvatar(
+                $request->file('avatar'),
+                $userId
+            );
         } elseif ($request->has('avatar')) {
             $payload['avatar'] = $request->input('avatar') ?: null;
         }

@@ -7,6 +7,7 @@ use App\Models\Reel;
 use App\Models\ReelComment;
 use App\Models\ReelLike;
 use App\Models\ReelSave;
+use App\Support\ImageCompressor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,13 +28,27 @@ class ReelController extends Controller
     {
         $userId = $request->user()?->id;
 
-        $reels = Reel::with(['user:id,name,role'])
+        // Eager-load the user + their profile (avatar URL lives on the
+        // profile). We deliberately do NOT eager-load `likes` / `comments`
+        // here — the feed only needs counts, and those are denormalized as
+        // `likes_count` / `comments_count` / `saves_count` columns on the
+        // reel itself. Loading every like/comment would actually *cause* the
+        // N+1 blowup we're trying to avoid.
+        $reels = Reel::with(['user:id,name,role', 'user.profile'])
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->paginate(10);
 
         $reels->getCollection()->transform(fn (Reel $r) => $this->decorate($r, $userId));
 
-        return response()->json($reels);
+        return response()->json([
+            'data' => $reels->items(),
+            'meta' => [
+                'current_page' => $reels->currentPage(),
+                'last_page' => $reels->lastPage(),
+                'per_page' => $reels->perPage(),
+                'total' => $reels->total(),
+            ],
+        ]);
     }
 
     public function show(Request $request, $id)
@@ -60,8 +75,10 @@ class ReelController extends Controller
 
         $thumbnailPath = null;
         if ($request->hasFile('thumbnail')) {
-            $thumbnailPath = $request->file('thumbnail')
-                ->store("reels/{$userId}/thumbnails", 'public');
+            $thumbnailPath = ImageCompressor::storeThumbnail(
+                $request->file('thumbnail'),
+                $userId
+            );
         }
 
         $reel = Reel::create([

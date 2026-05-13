@@ -11,7 +11,12 @@
       "Bash(php -l app/Http/Controllers/Api/AuthController.php)",
       "Bash(node *)",
       "Bash(php -l routes/api.php)",
-      "Bash(php -l app/Http/Controllers/Api/SocialAuthController.php)"
+      "Bash(php -l app/Http/Controllers/Api/SocialAuthController.php)",
+      "Bash(php -r \"echo extension_loaded\\('gd'\\) ? 'GD-ok' : 'GD-missing'; echo PHP_EOL; echo extension_loaded\\('imagick'\\) ? 'IM-ok' : 'IM-missing'; echo PHP_EOL;\")",
+      "Bash(php -l app/Http/Controllers/Api/ReelController.php)",
+      "Bash(php -l app/Http/Controllers/Api/ProfileController.php)",
+      "Bash(php -l app/Support/ImageCompressor.php)",
+      "Bash(composer dump-autoload *)"
     ]
   }
 }
