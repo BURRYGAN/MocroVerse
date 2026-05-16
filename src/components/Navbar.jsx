@@ -77,7 +77,12 @@ export default function Navbar() {
           <div className="relative h-10 w-10 shrink-0">
             <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-30 blur-md" />
             <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
-              <img src={logo} alt="" className="h-7 w-7 drop-shadow" />
+              <img
+                src={logo}
+                alt=""
+                className="h-7 w-7 drop-shadow"
+                decoding="async"
+              />
             </div>
           </div>
           <div className="hidden sm:block">

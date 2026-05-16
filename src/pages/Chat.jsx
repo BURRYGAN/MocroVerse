@@ -333,10 +333,6 @@ export default function Chat() {
   }, [currentUserId, activePeerId, setUnreadMessages]);
 
   useEffect(() => {
-    // DEBUG — temporary diagnostics for the WebSocket connection
-    console.log("Attempting WebSocket connection for user:", currentUserId);
-    console.log("Echo instance:", echo);
-
     if (!currentUserId) return;
     const channelName = `chat.${currentUserId}`;
     // Private channel — Echo will POST to /broadcasting/auth with the

@@ -176,7 +176,7 @@ export default function Auth() {
             <div className="relative h-11 w-11 shrink-0">
               <span className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-40 blur-md" />
               <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
-                <img src={logo} alt="" className="h-7 w-7" />
+                <img src={logo} alt="" className="h-7 w-7" decoding="async" />
               </span>
             </div>
             <div>
@@ -224,7 +224,7 @@ export default function Auth() {
               <div className="relative h-8 w-8 shrink-0">
                 <span className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-40 blur-md" />
                 <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
-                  <img src={logo} alt="" className="h-5 w-5" />
+                  <img src={logo} alt="" className="h-5 w-5" decoding="async" />
                 </span>
               </div>
               <span className="display-font text-sm font-extrabold tracking-[0.22em]">

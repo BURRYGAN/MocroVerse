@@ -285,6 +285,8 @@ export default function Notifications() {
                         src={avatar}
                         alt=""
                         className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/10"
+                        loading="lazy"
+                        decoding="async"
                       />
                     ) : (
                       <span

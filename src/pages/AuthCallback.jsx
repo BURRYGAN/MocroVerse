@@ -62,7 +62,7 @@ export default function AuthCallback() {
 
       <div className="panel-strong relative z-10 w-full max-w-sm p-8 text-center">
         <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 shadow-[0_0_45px_rgba(124,58,237,0.5)]">
-          <img src={logo} alt="" className="h-10 w-10" />
+          <img src={logo} alt="" className="h-10 w-10" decoding="async" />
         </div>
         {error ? (
           <>

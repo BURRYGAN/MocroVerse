@@ -28,18 +28,6 @@ function authHeaders() {
     : { Accept: "application/json" };
 }
 
-// DEBUG — confirms which Reverb config the bundle actually resolved.
-// If key is "mocroverse-key" here, the frontend .env was NOT picked up.
-console.log("[Echo] Reverb config →", {
-  broadcaster: "reverb",
-  key: REVERB_KEY,
-  wsHost: REVERB_HOST,
-  wsPort: REVERB_PORT,
-  scheme: REVERB_SCHEME,
-  forceTLS: FORCE_TLS,
-  authEndpoint: broadcastingAuthEndpoint,
-});
-
 const echo = new Echo({
   broadcaster: "reverb",
   key: REVERB_KEY,
@@ -81,19 +69,10 @@ function emit(state, extra) {
 
 const pusher = echo.connector.pusher;
 
-// DEBUG — confirms the underlying pusher-js socket is alive and which URL it
-// is dialling. If you never see "[Echo] state →" lines, echo.js isn't running.
-console.log(
-  "[Echo] pusher-js socket created. initial state:",
-  pusher.connection.state
-);
-
-pusher.connection.bind("state_change", ({ previous, current }) => {
-  console.log(`[Echo] state → ${previous} ⇒ ${current}`);
+pusher.connection.bind("state_change", ({ current }) => {
   emit(current);
 });
 pusher.connection.bind("connected", () => {
-  console.log("[Echo] ✅ connected to Reverb");
   emit("connected");
 });
 pusher.connection.bind("connecting", () => emit("connecting"));

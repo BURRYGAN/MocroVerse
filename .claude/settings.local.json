@@ -27,7 +27,12 @@
       "Bash(sed -n '/^function StatTile/,/^}/p' src/pages/Stats.jsx)",
       "Bash(php -l app/Http/Controllers/Api/TournamentController.php)",
       "Bash(sed -n '289,307p' src/pages/LFG.jsx)",
-      "Bash(sed -n '877,895p' src/pages/LFG.jsx)"
+      "Bash(sed -n '877,895p' src/pages/LFG.jsx)",
+      "Bash(sed -i '754,908d' src/pages/Reels.jsx)",
+      "Bash(sed -n '750,758p' src/pages/Reels.jsx)",
+      "Bash(php -l app/Http/Controllers/Api/FriendController.php)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }

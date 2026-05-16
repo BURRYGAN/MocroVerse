@@ -48,6 +48,8 @@ export default function Avatar({
             onError={() => setBroken(true)}
             className="h-full w-full object-cover"
             draggable={false}
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <span className="tracking-wider">{initials(name)}</span>

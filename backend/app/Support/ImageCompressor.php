@@ -13,9 +13,12 @@ use Throwable;
 /**
  * Thin wrapper around intervention/image v3.
  *
- *  - Avatar: max 400 px wide, JPEG @ 80 %, kept-aspect.
- *  - Banner: max 1200 px wide, JPEG @ 85 %, kept-aspect.
- *  - Thumbnail (reels): max 640 px wide, JPEG @ 80 %, kept-aspect.
+ *  - Avatar: max 400 px wide, WebP @ 80 %, kept-aspect.
+ *  - Banner: max 1200 px wide, WebP @ 85 %, kept-aspect.
+ *  - Thumbnail (reels): max 640 px wide, WebP @ 80 %, kept-aspect.
+ *
+ * WebP is ~30 % smaller than JPEG at the same visual quality and is
+ * supported by every current browser.
  *
  * Falls back to a raw store when neither GD nor Imagick is loaded so the
  * upload pipeline never dies. A warning is logged in that case so the cause
@@ -40,7 +43,7 @@ class ImageCompressor
 
     /**
      * Resize + recompress + write to the public disk.
-     * Returns the relative storage path (e.g. "avatars/65a1f0.jpg").
+     * Returns the relative storage path (e.g. "avatars/65a1f0.webp").
      */
     public static function store(
         UploadedFile $file,
@@ -74,10 +77,10 @@ class ImageCompressor
             // shrinks (never enlarges), so small uploads stay small.
             $image->scaleDown(width: $maxWidth);
 
-            $filename = uniqid('', true) . '.jpg';
+            $filename = uniqid('', true) . '.webp';
             $relativePath = "{$directory}/{$filename}";
 
-            $encoded = $image->toJpeg($quality);
+            $encoded = $image->toWebp($quality);
 
             Storage::disk('public')->put($relativePath, (string) $encoded);
 

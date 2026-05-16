@@ -215,6 +215,8 @@ export default function Profile() {
                   alt={displayName}
                   className="h-full w-full object-cover"
                   draggable={false}
+                  decoding="async"
+                  fetchPriority="high"
                 />
               ) : (
                 <div className="grid h-full w-full place-items-center text-3xl font-extrabold text-white">

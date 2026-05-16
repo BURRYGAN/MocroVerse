@@ -82,7 +82,7 @@ function initials(label) {
 function makeIcon(gamer) {
   const avatar = resolveMediaUrl(gamer.avatar);
   const inner = avatar
-    ? `<img src="${avatar}" alt="" />`
+    ? `<img src="${avatar}" alt="" loading="lazy" decoding="async" />`
     : `<span>${initials(gamer.pseudo)}</span>`;
   const online = gamer.is_online
     ? `<span class="mv-pin-online"></span>`
@@ -364,7 +364,13 @@ function PopupCard({ gamer }) {
           <div className="absolute -inset-0.5 rounded-full bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-60 blur" />
           <div className="relative grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-xs font-bold text-white ring-1 ring-white/15">
             {avatar ? (
-              <img src={avatar} alt="" className="h-full w-full object-cover" />
+              <img
+                src={avatar}
+                alt=""
+                className="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               initials(gamer.pseudo)
             )}
