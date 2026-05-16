@@ -7,6 +7,7 @@ import {
 } from "react";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
+import { report } from "../utils/report";
 import ConfirmModal from "../components/ConfirmModal";
 import {
   IconCheck,
@@ -15,6 +16,7 @@ import {
   IconCopy,
   IconCrosshair,
   IconDice,
+  IconFlag,
   IconPlus,
   IconRefresh,
   IconSearch,
@@ -649,8 +651,8 @@ function PostCard({ post, onDelete, busy, currentUserId }) {
         </div>
       )}
 
-      {isMine && (
-        <div className="relative mt-4 flex items-center justify-end border-t border-white/5 pt-3">
+      <div className="relative mt-4 flex items-center justify-end border-t border-white/5 pt-3">
+        {isMine ? (
           <button
             type="button"
             onClick={() => onDelete(post)}
@@ -660,8 +662,23 @@ function PostCard({ post, onDelete, busy, currentUserId }) {
             <IconTrash className="h-3.5 w-3.5" />
             Delete
           </button>
-        </div>
-      )}
+        ) : (
+          <button
+            type="button"
+            onClick={() =>
+              report({
+                userId: post.user_id,
+                label: authorName,
+                context: "LFG lobby",
+              })
+            }
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:border-rose-500/40 hover:text-rose-300"
+          >
+            <IconFlag className="h-3.5 w-3.5" />
+            Report
+          </button>
+        )}
+      </div>
     </article>
   );
 }

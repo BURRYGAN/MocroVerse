@@ -9,6 +9,7 @@ import api, { API_URL } from "../services/api";
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
 import { toast } from "../utils/toast";
+import { report } from "../utils/report";
 import ConfirmModal from "../components/ConfirmModal";
 import Avatar from "../components/Avatar";
 import {
@@ -751,161 +752,6 @@ function ReelMenu({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Report modal                                                               */
-/* -------------------------------------------------------------------------- */
-
-const REPORT_REASONS = [
-  "Inappropriate content",
-  "Spam",
-  "Harassment",
-  "Hate speech",
-  "False information",
-  "Other",
-];
-
-function ReportModal({ open, reel, onClose }) {
-  const [reason, setReason] = useState(REPORT_REASONS[0]);
-  const [extra, setExtra] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!open) {
-      setReason(REPORT_REASONS[0]);
-      setExtra("");
-      setBusy(false);
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => {
-      if (e.key === "Escape" && !busy) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, busy]);
-
-  if (!open || !reel) return null;
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      const full = extra.trim()
-        ? `[Reel #${reel.id}] ${reason} — ${extra.trim()}`
-        : `[Reel #${reel.id}] ${reason}`;
-      await api.post("/api/reports", {
-        reported_user_id: reel.user_id,
-        reason: full.slice(0, 500),
-      });
-      toast.success("Report submitted. Thanks for keeping the community safe.");
-      onClose();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || "Could not submit report.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-      onClick={() => !busy && onClose()}
-    >
-      <div
-        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-ink-900 shadow-[0_30px_120px_rgba(0,0,0,0.6)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative h-20 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-rose-600 via-fuchsia-600 to-violet-700" />
-          <div className="absolute inset-0 bg-grid opacity-30" />
-          <div className="relative flex h-full items-center justify-between px-5">
-            <div>
-              <span className="chip border-white/30 text-white">
-                <IconFlag className="h-3 w-3" />
-                Report
-              </span>
-              <h2 className="display-font mt-1 text-base font-extrabold tracking-[0.14em] text-white">
-                REPORT THIS REEL
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={busy}
-              aria-label="Close"
-              className="grid h-9 w-9 place-items-center rounded-xl border border-white/30 bg-black/30 text-white backdrop-blur transition hover:bg-black/50 disabled:opacity-50"
-            >
-              <IconClose className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={submit} className="space-y-4 p-5">
-          <div>
-            <p className="section-heading mb-2">Reason</p>
-            <div className="grid grid-cols-2 gap-2">
-              {REPORT_REASONS.map((r) => {
-                const active = reason === r;
-                return (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setReason(r)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                      active
-                        ? "border-rose-400/50 bg-rose-500/15 text-rose-100"
-                        : "border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/20"
-                    }`}
-                  >
-                    {r}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <label className="block">
-            <span className="section-heading mb-2 block">
-              Additional details (optional)
-            </span>
-            <textarea
-              value={extra}
-              onChange={(e) => setExtra(e.target.value.slice(0, 400))}
-              rows={3}
-              placeholder="Add any context that helps the moderators…"
-              className="w-full resize-none rounded-xl border border-white/10 bg-ink-950/60 px-3 py-3 text-sm outline-none transition placeholder:text-zinc-500 focus:border-rose-400/40 focus:ring-2 focus:ring-rose-400/10"
-            />
-            <p className="mt-1 text-right text-[11px] text-zinc-500">
-              {extra.length}/400
-            </p>
-          </label>
-
-          <div className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={busy}
-              className="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-200 transition hover:border-white/25 disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex items-center gap-2 rounded-xl border border-rose-500/50 bg-rose-500/15 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-rose-100 transition hover:bg-rose-500/25 disabled:opacity-60"
-            >
-              <IconFlag className="h-3.5 w-3.5" />
-              {busy ? "Submitting…" : "Submit report"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 function formatDuration(sec) {
   if (!sec || !Number.isFinite(sec)) return "—";
   const s = Math.floor(sec);
@@ -1298,7 +1144,6 @@ export default function Reels() {
 
   const [commentsReel, setCommentsReel] = useState(null);
   const [menuState, setMenuState] = useState(null); // { reel, videoEl } | null
-  const [reportReel, setReportReel] = useState(null);
 
   const [autoScroll, setAutoScroll] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -1784,15 +1629,15 @@ export default function Reels() {
         onClose={() => setMenuState(null)}
         onToggleSave={onToggleSave}
         onCopyLink={onCopyLink}
-        onReport={(reel) => setReportReel(reel)}
+        onReport={(reel) =>
+          report({
+            userId: reel.user_id,
+            label: reel.user?.name,
+            context: `Reel #${reel.id}`,
+          })
+        }
         onDelete={onDelete}
         currentUserId={me?.id}
-      />
-
-      <ReportModal
-        open={!!reportReel}
-        reel={reportReel}
-        onClose={() => setReportReel(null)}
       />
     </div>
   );

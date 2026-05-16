@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { toast } from "../utils/toast";
+import { report } from "../utils/report";
 import ConfirmModal from "../components/ConfirmModal";
 import {
   IconCheck,
   IconClose,
   IconCrosshair,
+  IconFlag,
   IconPlus,
   IconRefresh,
   IconSearch,
@@ -664,6 +666,22 @@ function TournamentCard({ tournament, onJoin, onLeave, onStatus, onDelete, busy 
             >
               <IconTrophy className="h-3.5 w-3.5" />
               {isFull ? "Full" : closed ? "Closed" : "Register"}
+            </button>
+          )}
+          {!t.is_mine && (
+            <button
+              type="button"
+              onClick={() =>
+                report({
+                  userId: t.user_id,
+                  label: organizerName,
+                  context: `Tournament: ${t.title}`,
+                })
+              }
+              className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-rose-500/40 hover:text-rose-300"
+              title="Report organizer"
+            >
+              <IconFlag className="h-4 w-4" />
             </button>
           )}
         </div>
