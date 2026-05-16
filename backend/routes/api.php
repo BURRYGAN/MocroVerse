@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LfgController;
 use App\Http\Controllers\Api\MapController;
 use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\MocroBotController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReelController;
@@ -101,6 +102,10 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
 
     // Reports
     Route::post('/reports', [ReportController::class, 'store']);
+
+    // MocroBot AI assistant — throttled to protect the Gemini free-tier quota.
+    Route::post('/mocrobot/chat', [MocroBotController::class, 'chat'])
+        ->middleware('throttle:20,1');
 
     // Role-gated debug endpoints
     Route::middleware('role:admin')->get('/admin-only', function () {

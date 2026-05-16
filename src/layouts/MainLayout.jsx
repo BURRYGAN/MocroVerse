@@ -7,6 +7,7 @@ import Sidebar from "../components/Sidebar";
 import Toaster from "../components/Toast";
 import Reporter from "../components/Reporter";
 import BadgePoller from "../components/BadgePoller";
+import MocroBot from "../components/MocroBot";
 import {
   IconBell,
   IconCrosshair,
@@ -237,6 +238,7 @@ export default function MainLayout() {
         <Toaster />
         <Reporter />
         <BadgePoller />
+        <MocroBot />
       </div>
     </div>
   );
