@@ -8,10 +8,13 @@ use SocialiteProviders\Manager\SocialiteWasCalled;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        channels: __DIR__.'/../routes/channels.php',
-    web: __DIR__.'/../routes/web.php',
-    api: __DIR__.'/../routes/api.php',
-)
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+    )
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['middleware' => ['auth:sanctum']],
+    )
     ->withMiddleware(function ($middleware) {
     $middleware->alias([
         'role' => \App\Http\Middleware\RoleMiddleware::class,

@@ -119,10 +119,10 @@ export default function MainLayout() {
       <div className="relative z-10">
         <Navbar />
 
-        <div className="flex w-full gap-0 lg:gap-6">
+        <div className="flex w-full">
           <Sidebar />
 
-          <main className="min-w-0 flex-1 px-4 py-6 md:px-6">
+          <main className="min-w-0 flex-1 px-4 py-6 md:px-0">
             <Outlet />
           </main>
 

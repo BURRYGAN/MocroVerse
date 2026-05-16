@@ -198,7 +198,7 @@ export default function Profile() {
   const shownAvatar = previewUrl || avatarUrl;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       {/* Banner */}
       <section className="panel-strong relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />

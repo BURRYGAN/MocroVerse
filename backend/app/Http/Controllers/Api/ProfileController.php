@@ -52,14 +52,11 @@ class ProfileController extends Controller
         ];
 
         if ($request->hasFile('avatar')) {
-            // Delete previous local avatar (if any)
+            // Delete previous local avatar (if any) so we don't pile up files.
             if ($profile->avatar && ! preg_match('/^https?:\/\//i', $profile->avatar)) {
                 Storage::disk('public')->delete($profile->avatar);
             }
-            $payload['avatar'] = ImageCompressor::storeAvatar(
-                $request->file('avatar'),
-                $userId
-            );
+            $payload['avatar'] = ImageCompressor::storeAvatar($request->file('avatar'));
         } elseif ($request->has('avatar')) {
             $payload['avatar'] = $request->input('avatar') ?: null;
         }

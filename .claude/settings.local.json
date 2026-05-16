@@ -16,7 +16,18 @@
       "Bash(php -l app/Http/Controllers/Api/ReelController.php)",
       "Bash(php -l app/Http/Controllers/Api/ProfileController.php)",
       "Bash(php -l app/Support/ImageCompressor.php)",
-      "Bash(composer dump-autoload *)"
+      "Bash(composer dump-autoload *)",
+      "Bash(php -r \"echo 'GD: ' . \\(extension_loaded\\('gd'\\) ? 'ENABLED' : 'DISABLED'\\) . PHP_EOL; if \\(extension_loaded\\('gd'\\)\\) print_r\\(gd_info\\(\\)\\);\")",
+      "Bash(:)",
+      "Bash(php -l app/Events/MessageSent.php)",
+      "Bash(php -l routes/channels.php)",
+      "Bash(php -l bootstrap/app.php)",
+      "Bash(php -l app/Models/Message.php)",
+      "Bash(sed -n '/^function StatTile/,/^}/p' src/pages/Home.jsx)",
+      "Bash(sed -n '/^function StatTile/,/^}/p' src/pages/Stats.jsx)",
+      "Bash(php -l app/Http/Controllers/Api/TournamentController.php)",
+      "Bash(sed -n '289,307p' src/pages/LFG.jsx)",
+      "Bash(sed -n '877,895p' src/pages/LFG.jsx)"
     ]
   }
 }

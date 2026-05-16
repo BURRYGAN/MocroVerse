@@ -5,53 +5,64 @@ namespace App\Support;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\ImageManager;
 use Throwable;
 
 /**
- * Tiny wrapper around intervention/image that:
- *  - Resizes + recompresses uploads when GD or Imagick is loaded.
- *  - Falls back to plain Storage::put() when neither extension is available,
- *    so file uploads still work in PHP installs without an image driver.
+ * Thin wrapper around intervention/image v3.
+ *
+ *  - Avatar: max 400 px wide, JPEG @ 80 %, kept-aspect.
+ *  - Banner: max 1200 px wide, JPEG @ 85 %, kept-aspect.
+ *  - Thumbnail (reels): max 640 px wide, JPEG @ 80 %, kept-aspect.
+ *
+ * Falls back to a raw store when neither GD nor Imagick is loaded so the
+ * upload pipeline never dies. A warning is logged in that case so the cause
+ * is obvious in the Laravel log.
  */
 class ImageCompressor
 {
-    /** Store a profile avatar — max 400×400 @ 80% JPEG. */
-    public static function storeAvatar(UploadedFile $file, int $userId): string
+    public static function storeAvatar(UploadedFile $file): string
     {
-        return self::store($file, "avatars/{$userId}", 400, 400, 80);
+        return self::store($file, 'avatars', 400, 80);
     }
 
-    /** Store a banner — max 1200×400 @ 85% JPEG. */
-    public static function storeBanner(UploadedFile $file, int $userId): string
+    public static function storeBanner(UploadedFile $file): string
     {
-        return self::store($file, "banners/{$userId}", 1200, 400, 85);
+        return self::store($file, 'banners', 1200, 85);
     }
 
-    /** Store a reel thumbnail — max 640×360 @ 80% JPEG. */
-    public static function storeThumbnail(UploadedFile $file, int $userId): string
+    public static function storeThumbnail(UploadedFile $file): string
     {
-        return self::store($file, "reels/{$userId}/thumbnails", 640, 360, 80);
+        return self::store($file, 'reels/thumbnails', 640, 80);
     }
 
     /**
-     * Resize + recompress and write to the public disk.
-     * Returns the relative storage path (e.g. "avatars/3/abc.jpg").
+     * Resize + recompress + write to the public disk.
+     * Returns the relative storage path (e.g. "avatars/65a1f0.jpg").
      */
     public static function store(
         UploadedFile $file,
         string $directory,
         int $maxWidth,
-        int $maxHeight,
         int $quality
     ): string {
+        $directory = trim($directory, '/');
+
+        // Make sure the target folder exists (Storage::put would create it
+        // anyway, but the user spec asks for an explicit makeDirectory).
+        if (! Storage::disk('public')->exists($directory)) {
+            Storage::disk('public')->makeDirectory($directory);
+        }
+
         $driver = self::driver();
 
-        // No image driver available — just store the file as-is.
         if (! $driver) {
+            Log::warning(
+                'Image compression skipped — neither GD nor Imagick is loaded. ' .
+                'Enable extension=gd in your php.ini.'
+            );
             return $file->store($directory, 'public');
         }
 
@@ -59,11 +70,12 @@ class ImageCompressor
             $manager = new ImageManager($driver);
             $image = $manager->read($file->getRealPath());
 
-            // Scale down to fit inside the max box; keeps the aspect ratio.
-            $image->scaleDown(width: $maxWidth, height: $maxHeight);
+            // Width-only resize. scaleDown() keeps the aspect ratio AND only
+            // shrinks (never enlarges), so small uploads stay small.
+            $image->scaleDown(width: $maxWidth);
 
-            $filename = Str::random(40) . '.jpg';
-            $relativePath = trim($directory, '/') . '/' . $filename;
+            $filename = uniqid('', true) . '.jpg';
+            $relativePath = "{$directory}/{$filename}";
 
             $encoded = $image->toJpeg($quality);
 

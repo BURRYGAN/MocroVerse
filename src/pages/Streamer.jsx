@@ -8,7 +8,7 @@ import {
 
 export default function Streamer() {
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="w-full space-y-5">
       <section className="panel-strong relative overflow-hidden p-6 md:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-rose-500/25 blur-3xl" />

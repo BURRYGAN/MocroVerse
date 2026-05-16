@@ -2,18 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getCachedAvatar, getUser, logoutUser } from "../utils/auth";
+import { useTheme } from "../hooks/useTheme";
 import logo from "../assets/logo.png";
 import Avatar from "./Avatar";
 import {
   IconBell,
   IconLogout,
+  IconMoon,
   IconSearch,
+  IconSun,
   IconUser,
 } from "./Icon";
 
 export default function Navbar() {
   const navigate = useNavigate();
   const user = getUser();
+  const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [avatarUrl, setAvatarUrl] = useState(() => getCachedAvatar());
@@ -120,6 +124,20 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label="Toggle colour theme"
+          >
+            {theme === "dark" ? (
+              <IconSun className="h-4 w-4" />
+            ) : (
+              <IconMoon className="h-4 w-4" />
+            )}
+          </button>
+
           <Link
             to="/notifications"
             className="relative grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"

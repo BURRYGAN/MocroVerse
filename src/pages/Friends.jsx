@@ -101,6 +101,9 @@ export default function Friends() {
       await api.post("/api/friends/request", { receiver_id: id });
       setSendOk(`Request sent to user #${id}.`);
       setSearchId("");
+      // Refresh both lists — e.g. re-requesting someone who'd messaged you
+      // first, or any state change, should reflect immediately.
+      await loadAll();
     } catch (err) {
       setSendError(
         err?.response?.data?.message ||
@@ -131,7 +134,7 @@ export default function Friends() {
   const filteredFriends = useMemo(() => friends, [friends]);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <section className="panel-strong relative overflow-hidden p-6">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-violet-600/30 blur-3xl" />

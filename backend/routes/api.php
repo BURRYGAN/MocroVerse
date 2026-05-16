@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReelController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SocialAuthController;
+use App\Http\Controllers\Api\TournamentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/test', function () {
@@ -79,6 +80,15 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
     Route::get('/lfg', [LfgController::class, 'index']);
     Route::post('/lfg', [LfgController::class, 'store']);
     Route::delete('/lfg/{id}', [LfgController::class, 'destroy']);
+
+    // Tournaments
+    Route::get('/tournaments', [TournamentController::class, 'index']);
+    Route::post('/tournaments', [TournamentController::class, 'store']);
+    Route::get('/tournaments/{id}', [TournamentController::class, 'show']);
+    Route::post('/tournaments/{id}/join', [TournamentController::class, 'join']);
+    Route::post('/tournaments/{id}/leave', [TournamentController::class, 'leave']);
+    Route::post('/tournaments/{id}/status', [TournamentController::class, 'updateStatus']);
+    Route::delete('/tournaments/{id}', [TournamentController::class, 'destroy']);
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);

@@ -27,20 +27,20 @@ function formatRelative(value) {
 
 function StatTile({ label, value, accent = "from-violet-600 to-cyan-500", icon }) {
   return (
-    <div className="panel relative overflow-hidden p-4">
+    <div className="panel relative overflow-hidden px-4 py-6">
       <div
         className={`absolute -right-6 -top-6 h-20 w-20 rounded-full bg-gradient-to-br ${accent} opacity-20 blur-2xl`}
       />
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="section-heading">{label}</p>
-          <p className="mt-1 display-font text-2xl font-extrabold tracking-wide text-white">
-            {value}
-          </p>
-        </div>
-        <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-cyan-300">
+      <div className="relative flex flex-col items-center justify-center text-center">
+        <span className="mx-auto mb-3 grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-cyan-300">
           {icon}
         </span>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+          {label}
+        </p>
+        <p className="display-font text-3xl font-bold tracking-wide text-white">
+          {value}
+        </p>
       </div>
     </div>
   );
@@ -109,7 +109,7 @@ export default function Home() {
   const unread = notifications.filter((n) => !n.is_read).length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <section className="panel-strong relative overflow-hidden p-6 md:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-violet-600/30 blur-3xl" />

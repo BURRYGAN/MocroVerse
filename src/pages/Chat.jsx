@@ -11,7 +11,7 @@ import echo, {
   onConnectionState,
   reconnectEcho,
 } from "../services/echo";
-import { getCachedAvatar, getUser } from "../utils/auth";
+import { getCachedAvatar, getToken, getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
 import Avatar from "../components/Avatar";
 import {
@@ -125,11 +125,51 @@ function PendingDots() {
 }
 
 export default function Chat() {
-  const currentUser = getUser();
+  // Auth is read from localStorage (token + cached user). The cached `user`
+  // object can occasionally be missing even when a valid `token` exists
+  // (e.g. opened in another browser, or `user` cleared independently).
+  // So we hydrate from /api/me before deciding the visitor is logged out.
+  const [currentUser, setCurrentUser] = useState(() => getUser());
+  const [authChecked, setAuthChecked] = useState(() => !!getUser()?.id);
+
   const currentUserId = currentUser?.id ? Number(currentUser.id) : null;
 
   const META_KEY = currentUserId ? `chat:meta:${currentUserId}` : null;
   const ACTIVE_KEY = currentUserId ? `chat:active:${currentUserId}` : null;
+
+  // Hydrate the authenticated user when a token exists but the cached user
+  // object doesn't. Runs in a timer so React 19's set-state-in-effect rule
+  // stays satisfied (the work is deferred out of the effect body).
+  useEffect(() => {
+    if (authChecked) return undefined;
+
+    let cancelled = false;
+    const hydrate = async () => {
+      const token = getToken();
+      if (!token) {
+        // No token at all → genuinely logged out.
+        if (!cancelled) setAuthChecked(true);
+        return;
+      }
+      try {
+        const res = await api.get("/api/me");
+        if (!cancelled && res.data?.id) {
+          localStorage.setItem("user", JSON.stringify(res.data));
+          setCurrentUser(res.data);
+        }
+      } catch {
+        // Invalid/expired token — the api 401 interceptor clears storage.
+      } finally {
+        if (!cancelled) setAuthChecked(true);
+      }
+    };
+
+    const t = setTimeout(hydrate, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [authChecked]);
 
   const [friends, setFriends] = useState([]);
   const [friendsLoading, setFriendsLoading] = useState(false);
@@ -278,12 +318,21 @@ export default function Chat() {
   }, [currentUserId, activePeerId]);
 
   useEffect(() => {
+    // DEBUG — temporary diagnostics for the WebSocket connection
+    console.log("Attempting WebSocket connection for user:", currentUserId);
+    console.log("Echo instance:", echo);
+
     if (!currentUserId) return;
     const channelName = `chat.${currentUserId}`;
-    const channel = echo.channel(channelName);
+    // Private channel — Echo will POST to /broadcasting/auth with the
+    // Sanctum bearer token before subscribing.
+    const channel = echo.private(channelName);
 
-    const handler = (e) => {
-      const msg = e?.message;
+    const handler = (payload) => {
+      // The Reverb event now carries a full broadcastWith() payload with
+      // top-level keys. We keep `payload.message` as a back-compat fallback
+      // for the previous Pusher shape.
+      const msg = payload?.id ? payload : payload?.message;
       if (!msg) return;
       const senderId = Number(msg.sender_id);
       const peer = activePeerRef.current;
@@ -316,15 +365,15 @@ export default function Chat() {
       }
     };
 
-    channel.listen(".message.sent", handler);
+    channel.listen(".MessageSent", handler);
 
     return () => {
       try {
-        channel.stopListening(".message.sent", handler);
+        channel.stopListening(".MessageSent", handler);
       } catch {
         /* noop */
       }
-      echo.leave(channelName);
+      echo.leave(`private-${channelName}`);
     };
   }, [currentUserId]);
 
@@ -503,6 +552,27 @@ export default function Chat() {
     }));
   };
 
+  // Still verifying the session — show a spinner instead of flashing the
+  // "Sign in to chat" message at a user who is actually logged in.
+  if (!authChecked) {
+    return (
+      <div className="mx-auto max-w-md py-10">
+        <div className="panel-strong p-8 text-center">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full border border-white/10 bg-white/[0.03]">
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-cyan-400" />
+          </div>
+          <h2 className="display-font text-xl font-bold tracking-wide">
+            Loading chat…
+          </h2>
+          <p className="mt-2 text-sm text-zinc-400">
+            Checking your session.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Auth check is done and there is genuinely no logged-in user.
   if (!currentUserId) {
     return (
       <div className="mx-auto max-w-md py-10">
@@ -524,7 +594,7 @@ export default function Chat() {
   const showSidebarMobile = !activePeerId || sidebarOpenMobile;
 
   return (
-    <div className="mx-auto h-[calc(100vh-7rem)] max-w-6xl">
+    <div className="h-[calc(100vh-7rem)] w-full">
       <div className="grid h-full grid-cols-1 gap-4 md:grid-cols-[340px_1fr] md:gap-5">
         {/* Sidebar */}
         <aside

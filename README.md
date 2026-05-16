@@ -1,16 +1,40 @@
-# React + Vite
+# MocroVerse
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Moroccan gaming social platform — React + Vite frontend, Laravel backend, Laravel Reverb for realtime.
 
-Currently, two official plugins are available:
+## Running locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You need **three** processes running side by side:
 
-## React Compiler
+```bash
+# 1. Laravel API
+cd backend
+php artisan serve            # http://localhost:8000
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+# 2. Laravel Reverb WebSocket server (required for realtime chat / reels updates)
+cd backend
+php artisan reverb:start     # ws://localhost:8080
 
-## Expanding the ESLint configuration
+# 3. Vite dev server
+npm run dev                  # http://localhost:5173
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+If you skip step 2 the app still works, but live messages will only appear after a refresh.
+
+### Environment
+
+Copy `.env.example` → `.env` in both the project root (frontend) and `backend/` (backend). The frontend's `VITE_REVERB_*` values must match the backend's `REVERB_*` values.
+
+### Useful commands
+
+```bash
+# Backend
+php artisan migrate
+php artisan config:clear && php artisan cache:clear && php artisan route:clear
+php artisan reverb:start --debug   # verbose WebSocket log
+
+# Frontend
+npm run dev
+npm run build
+npm run lint
+```

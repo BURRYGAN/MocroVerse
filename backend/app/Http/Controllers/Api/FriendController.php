@@ -15,35 +15,66 @@ class FriendController extends Controller
             'receiver_id' => 'required|exists:users,id'
         ]);
 
-        if ($request->user()->id == $request->receiver_id) {
+        $userId = (int) $request->user()->id;
+        $receiverId = (int) $request->receiver_id;
+
+        if ($userId === $receiverId) {
             return response()->json([
                 'message' => 'You cannot send a friend request to yourself'
             ], 422);
         }
 
-        $existing = Friend::where(function ($q) use ($request) {
-            $q->where('sender_id', $request->user()->id)
-              ->where('receiver_id', $request->receiver_id);
-        })->orWhere(function ($q) use ($request) {
-            $q->where('sender_id', $request->receiver_id)
-              ->where('receiver_id', $request->user()->id);
+        // Any relationship row between the two users, in either direction.
+        $existing = Friend::where(function ($q) use ($userId, $receiverId) {
+            $q->where('sender_id', $userId)->where('receiver_id', $receiverId);
+        })->orWhere(function ($q) use ($userId, $receiverId) {
+            $q->where('sender_id', $receiverId)->where('receiver_id', $userId);
         })->first();
 
         if ($existing) {
+            // Already friends — nothing to do.
+            if ($existing->status === 'accepted') {
+                return response()->json([
+                    'message' => 'You are already friends with this player.'
+                ], 422);
+            }
+
+            // A request is still pending.
+            if ($existing->status === 'pending') {
+                $mineToThem = (int) $existing->sender_id === $userId;
+                return response()->json([
+                    'message' => $mineToThem
+                        ? 'Your friend request to this player is still pending.'
+                        : 'This player already sent you a friend request — accept it from your Pending tab.',
+                ], 422);
+            }
+
+            // status === 'rejected' — a previous request was declined.
+            // Re-open that same row as a fresh pending request from the
+            // current user instead of leaving it stuck and invisible.
+            $existing->update([
+                'sender_id' => $userId,
+                'receiver_id' => $receiverId,
+                'status' => 'pending',
+            ]);
+            $existing->load(['sender:id,name,role', 'sender.profile']);
+
             return response()->json([
-                'message' => 'Friend request already exists'
-            ], 422);
+                'message' => 'Friend request sent',
+                'friend' => $existing,
+            ]);
         }
 
         $friend = Friend::create([
-            'sender_id' => $request->user()->id,
-            'receiver_id' => $request->receiver_id,
-            'status' => 'pending'
+            'sender_id' => $userId,
+            'receiver_id' => $receiverId,
+            'status' => 'pending',
         ]);
+        $friend->load(['sender:id,name,role', 'sender.profile']);
 
         return response()->json([
             'message' => 'Friend request sent',
-            'friend' => $friend
+            'friend' => $friend,
         ]);
     }
 

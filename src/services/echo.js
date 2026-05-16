@@ -4,15 +4,21 @@ import { API_URL } from "./api";
 
 window.Pusher = Pusher;
 
-const PUSHER_KEY = import.meta.env.VITE_PUSHER_KEY || "26995bbfd21d30fcf05b";
-const PUSHER_CLUSTER = import.meta.env.VITE_PUSHER_CLUSTER || "eu";
-const PUSHER_FORCE_TLS =
-  (import.meta.env.VITE_PUSHER_FORCE_TLS ?? "true") !== "false";
+/* -------------------------------------------------------------------------- */
+/*  Reverb (Pusher protocol-compatible WebSocket server)                       */
+/*                                                                             */
+/*  Reverb speaks the Pusher protocol so we still use pusher-js + the          */
+/*  'reverb' broadcaster wrapper from laravel-echo. The connection just        */
+/*  points at our local Reverb server instead of the Pusher cloud.             */
+/* -------------------------------------------------------------------------- */
 
-const broadcastingAuthEndpoint = `${API_URL.replace(
-  /\/$/,
-  ""
-)}/broadcasting/auth`;
+const REVERB_KEY = import.meta.env.VITE_REVERB_APP_KEY || "mocroverse-key";
+const REVERB_HOST = import.meta.env.VITE_REVERB_HOST || "localhost";
+const REVERB_PORT = Number(import.meta.env.VITE_REVERB_PORT || 8080);
+const REVERB_SCHEME = import.meta.env.VITE_REVERB_SCHEME || "http";
+const FORCE_TLS = REVERB_SCHEME === "https";
+
+const broadcastingAuthEndpoint = `${API_URL.replace(/\/$/, "")}/broadcasting/auth`;
 
 function authHeaders() {
   const token =
@@ -22,15 +28,28 @@ function authHeaders() {
     : { Accept: "application/json" };
 }
 
+// DEBUG — confirms which Reverb config the bundle actually resolved.
+// If key is "mocroverse-key" here, the frontend .env was NOT picked up.
+console.log("[Echo] Reverb config →", {
+  broadcaster: "reverb",
+  key: REVERB_KEY,
+  wsHost: REVERB_HOST,
+  wsPort: REVERB_PORT,
+  scheme: REVERB_SCHEME,
+  forceTLS: FORCE_TLS,
+  authEndpoint: broadcastingAuthEndpoint,
+});
+
 const echo = new Echo({
-  broadcaster: "pusher",
-  key: PUSHER_KEY,
-  cluster: PUSHER_CLUSTER,
-  forceTLS: PUSHER_FORCE_TLS,
+  broadcaster: "reverb",
+  key: REVERB_KEY,
+  wsHost: REVERB_HOST,
+  wsPort: REVERB_PORT,
+  wssPort: REVERB_PORT,
+  forceTLS: FORCE_TLS,
   enabledTransports: ["ws", "wss"],
   authEndpoint: broadcastingAuthEndpoint,
   auth: { headers: authHeaders() },
-  // Pusher auto-reconnects; these are extra safety nets.
   activityTimeout: 30000,
   pongTimeout: 15000,
   unavailableTimeout: 10000,
@@ -55,25 +74,44 @@ function emit(state, extra) {
     try {
       cb(state, extra);
     } catch {
-      // ignore listener errors
+      /* ignore listener errors */
     }
   });
 }
 
 const pusher = echo.connector.pusher;
 
-pusher.connection.bind("state_change", ({ current }) => {
+// DEBUG — confirms the underlying pusher-js socket is alive and which URL it
+// is dialling. If you never see "[Echo] state →" lines, echo.js isn't running.
+console.log(
+  "[Echo] pusher-js socket created. initial state:",
+  pusher.connection.state
+);
+
+pusher.connection.bind("state_change", ({ previous, current }) => {
+  console.log(`[Echo] state → ${previous} ⇒ ${current}`);
   emit(current);
 });
-pusher.connection.bind("connected", () => emit("connected"));
+pusher.connection.bind("connected", () => {
+  console.log("[Echo] ✅ connected to Reverb");
+  emit("connected");
+});
 pusher.connection.bind("connecting", () => emit("connecting"));
 pusher.connection.bind("unavailable", () => emit("unavailable"));
 pusher.connection.bind("failed", () => emit("failed"));
 pusher.connection.bind("disconnected", () => emit("disconnected"));
 pusher.connection.bind("error", (err) => {
-  console.error("[Echo] Pusher error:", err);
+  console.error("[Echo] ❌ Reverb/Pusher error:", err);
   emit("error", err);
 });
+
+// Force an eager connection attempt — so a WebSocket is dialled the moment
+// echo.js is imported, independent of any component subscribing.
+try {
+  pusher.connect();
+} catch (e) {
+  console.error("[Echo] pusher.connect() threw:", e);
+}
 
 export function getConnectionState() {
   return pusher.connection.state;

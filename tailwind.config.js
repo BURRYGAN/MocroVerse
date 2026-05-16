@@ -1,4 +1,12 @@
+/**
+ * Theming: the surface + text palettes (ink, zinc, white, black) are driven by
+ * CSS variables defined in src/index.css. Swapping `data-theme` on <html>
+ * recolors the whole app. Brand neon colors stay literal in both themes.
+ */
+const v = (name) => `rgb(var(${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
@@ -8,13 +16,32 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
+        // Theme-aware surfaces.
         ink: {
-          950: '#05070d',
-          900: '#0a0d16',
-          800: '#11151f',
-          700: '#1a1f2e',
-          600: '#252b3d',
+          950: v('--ink-950'),
+          900: v('--ink-900'),
+          800: v('--ink-800'),
+          700: v('--ink-700'),
+          600: v('--ink-600'),
         },
+        // Theme-aware neutral scale (text + secondary surfaces).
+        zinc: {
+          50: v('--zinc-50'),
+          100: v('--zinc-100'),
+          200: v('--zinc-200'),
+          300: v('--zinc-300'),
+          400: v('--zinc-400'),
+          500: v('--zinc-500'),
+          600: v('--zinc-600'),
+          700: v('--zinc-700'),
+          800: v('--zinc-800'),
+          900: v('--zinc-900'),
+          950: v('--zinc-950'),
+        },
+        // `white` / `black` flip too, so `text-white`, `border-white/10`,
+        // `bg-black/40` etc. read as "max-contrast" / "overlay" in both themes.
+        white: v('--c-white'),
+        black: v('--c-black'),
         brand: {
           violet: '#7c3aed',
           fuchsia: '#d946ef',

@@ -75,10 +75,7 @@ class ReelController extends Controller
 
         $thumbnailPath = null;
         if ($request->hasFile('thumbnail')) {
-            $thumbnailPath = ImageCompressor::storeThumbnail(
-                $request->file('thumbnail'),
-                $userId
-            );
+            $thumbnailPath = ImageCompressor::storeThumbnail($request->file('thumbnail'));
         }
 
         $reel = Reel::create([
