@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { getCachedAvatar, getUser, logoutUser } from "../utils/auth";
 import { useTheme } from "../hooks/useTheme";
+import useBadgeStore from "../store/badgeStore";
 import logo from "../assets/logo.png";
 import Avatar from "./Avatar";
 import {
@@ -19,39 +20,18 @@ export default function Navbar() {
   const user = getUser();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [unread, setUnread] = useState(0);
   const [avatarUrl, setAvatarUrl] = useState(() => getCachedAvatar());
   const menuRef = useRef(null);
   const searchRef = useRef(null);
+
+  // Unread count is owned by the shared badge store (kept fresh by BadgePoller).
+  const unread = useBadgeStore((s) => s.unreadNotifications);
 
   useEffect(() => {
     const onAvatar = (e) => setAvatarUrl(e.detail || "");
     window.addEventListener("mv:avatar", onAvatar);
     return () => window.removeEventListener("mv:avatar", onAvatar);
   }, []);
-
-  const loadUnread = useCallback(async () => {
-    try {
-      const res = await api.get("/api/notifications");
-      const list = Array.isArray(res.data) ? res.data : [];
-      setUnread(list.filter((n) => !n.is_read).length);
-    } catch {
-      // Silent — Navbar is decorative for unread.
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!user) return;
-    const initial = setTimeout(loadUnread, 0);
-    const id = setInterval(loadUnread, 30_000);
-    const onFocus = () => loadUnread();
-    window.addEventListener("focus", onFocus);
-    return () => {
-      clearTimeout(initial);
-      clearInterval(id);
-      window.removeEventListener("focus", onFocus);
-    };
-  }, [loadUnread, user]);
 
   const handleLogout = async () => {
     try {

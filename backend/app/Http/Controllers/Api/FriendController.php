@@ -4,11 +4,23 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Friend;
+use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\Request;
 
 class FriendController extends Controller
 {
+    /** Structured sender info reused across friend notifications. */
+    private function senderPayload(User $user): array
+    {
+        $user->loadMissing('profile');
+        return [
+            'sender_id' => $user->id,
+            'sender_name' => $user->name,
+            'sender_avatar' => optional($user->profile)->avatar_url,
+        ];
+    }
+
     public function sendRequest(Request $request)
     {
         $request->validate([
@@ -59,6 +71,8 @@ class FriendController extends Controller
             ]);
             $existing->load(['sender:id,name,role', 'sender.profile']);
 
+            $this->notifyRequestSent($request->user(), $receiverId);
+
             return response()->json([
                 'message' => 'Friend request sent',
                 'friend' => $existing,
@@ -72,10 +86,22 @@ class FriendController extends Controller
         ]);
         $friend->load(['sender:id,name,role', 'sender.profile']);
 
+        $this->notifyRequestSent($request->user(), $receiverId);
+
         return response()->json([
             'message' => 'Friend request sent',
             'friend' => $friend,
         ]);
+    }
+
+    private function notifyRequestSent(User $sender, int $receiverId): void
+    {
+        Notification::createFor(
+            $receiverId,
+            'friend_request',
+            "{$sender->name} sent you a friend request",
+            $this->senderPayload($sender)
+        );
     }
 
     public function respondRequest(Request $request, $id)
@@ -91,6 +117,17 @@ class FriendController extends Controller
         $friend->update([
             'status' => $request->status
         ]);
+
+        // Tell the original requester their request was accepted.
+        if ($request->status === 'accepted') {
+            $accepter = $request->user();
+            Notification::createFor(
+                (int) $friend->sender_id,
+                'friend_accepted',
+                "{$accepter->name} accepted your friend request",
+                $this->senderPayload($accepter)
+            );
+        }
 
         return response()->json([
             'message' => 'Friend request updated',
@@ -124,5 +161,37 @@ class FriendController extends Controller
             ->get();
 
         return response()->json($requests);
+    }
+
+    /** Count of incoming pending friend requests — used by the sidebar badge. */
+    public function pendingCount(Request $request)
+    {
+        $count = Friend::where('receiver_id', $request->user()->id)
+            ->where('status', 'pending')
+            ->count();
+
+        return response()->json(['count' => $count]);
+    }
+
+    /**
+     * Remove a friendship (or cancel a request). The authenticated user must
+     * be one of the two parties on the row.
+     */
+    public function removeFriend(Request $request, $id)
+    {
+        $userId = (int) $request->user()->id;
+
+        $friend = Friend::where('id', $id)
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)
+                  ->orWhere('receiver_id', $userId);
+            })
+            ->firstOrFail();
+
+        $friend->delete();
+
+        return response()->json([
+            'message' => 'Friend removed',
+        ]);
     }
 }

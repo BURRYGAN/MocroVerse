@@ -13,11 +13,14 @@ import echo, {
 } from "../services/echo";
 import { getCachedAvatar, getToken, getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
+import { report } from "../utils/report";
+import useBadgeStore from "../store/badgeStore";
 import Avatar from "../components/Avatar";
 import {
   IconBolt,
   IconChat,
   IconChevron,
+  IconFlag,
   IconRefresh,
   IconSearch,
   IconSend,
@@ -209,6 +212,8 @@ export default function Chat() {
   const [newSinceScroll, setNewSinceScroll] = useState(0);
   const [myAvatar, setMyAvatar] = useState(() => getCachedAvatar());
 
+  const setUnreadMessages = useBadgeStore((s) => s.setUnreadMessages);
+
   useEffect(() => {
     const onAvatar = (e) => setMyAvatar(e.detail || "");
     window.addEventListener("mv:avatar", onAvatar);
@@ -302,6 +307,16 @@ export default function Chat() {
         requestAnimationFrame(() => {
           bottomRef.current?.scrollIntoView({ block: "end" });
         });
+        // Opening a conversation marks its messages seen server-side —
+        // refresh the sidebar badge to match.
+        api
+          .get("/api/messages/unread-count", { cache: false })
+          .then((countRes) => {
+            if (!cancelled) setUnreadMessages(countRes.data?.count);
+          })
+          .catch(() => {
+            /* badge is best-effort */
+          });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -315,7 +330,7 @@ export default function Chat() {
     return () => {
       cancelled = true;
     };
-  }, [currentUserId, activePeerId]);
+  }, [currentUserId, activePeerId, setUnreadMessages]);
 
   useEffect(() => {
     // DEBUG — temporary diagnostics for the WebSocket connection
@@ -823,6 +838,22 @@ export default function Chat() {
               )}
             </div>
             <div className="flex items-center gap-2">
+              {activePeerId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    report({
+                      userId: Number(activePeerId),
+                      label: activeFriendLabel,
+                      context: "Chat",
+                    })
+                  }
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-rose-500/40 hover:text-rose-300"
+                  title="Report player"
+                >
+                  <IconFlag className="h-4 w-4" />
+                </button>
+              )}
               <StatusPill state={connState} />
             </div>
           </header>

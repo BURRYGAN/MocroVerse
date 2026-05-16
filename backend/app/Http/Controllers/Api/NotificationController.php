@@ -11,7 +11,8 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $notifications = Notification::where('user_id', $request->user()->id)
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('created_at')
+            ->limit(100)
             ->get();
 
         return response()->json($notifications);
@@ -23,12 +24,26 @@ class NotificationController extends Controller
             ->where('user_id', $request->user()->id)
             ->firstOrFail();
 
-        $notification->update([
-            'is_read' => true
-        ]);
+        $notification->update(['is_read' => true]);
 
-        return response()->json([
-            'message' => 'Notification marked as read'
-        ]);
+        return response()->json(['message' => 'Notification marked as read']);
+    }
+
+    public function markAllAsRead(Request $request)
+    {
+        Notification::where('user_id', $request->user()->id)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return response()->json(['message' => 'All notifications marked as read']);
+    }
+
+    public function unreadCount(Request $request)
+    {
+        $count = Notification::where('user_id', $request->user()->id)
+            ->where('is_read', false)
+            ->count();
+
+        return response()->json(['count' => $count]);
     }
 }

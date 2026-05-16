@@ -2,12 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
+import useBadgeStore from "../store/badgeStore";
+import { report } from "../utils/report";
+import { toast } from "../utils/toast";
 import Avatar from "../components/Avatar";
+import ConfirmModal from "../components/ConfirmModal";
 import {
   IconCrosshair,
+  IconFlag,
   IconPlus,
   IconRefresh,
   IconSearch,
+  IconTrash,
   IconUsers,
 } from "../components/Icon";
 
@@ -57,6 +63,9 @@ export default function Friends() {
   const [respondingId, setRespondingId] = useState(null);
   const [respondError, setRespondError] = useState("");
 
+  const [removeTarget, setRemoveTarget] = useState(null);
+  const [removing, setRemoving] = useState(false);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -77,6 +86,15 @@ export default function Friends() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  // Keep the sidebar "Friends" badge in sync — responding to a request here
+  // clears it without waiting for the 30s poll.
+  const setPendingFriendRequests = useBadgeStore(
+    (s) => s.setPendingFriendRequests
+  );
+  useEffect(() => {
+    if (!loading) setPendingFriendRequests(pending.length);
+  }, [loading, pending.length, setPendingFriendRequests]);
 
   const otherUserId = (row) => {
     const a = Number(row.sender_id);
@@ -128,6 +146,25 @@ export default function Friends() {
       );
     } finally {
       setRespondingId(null);
+    }
+  };
+
+  const confirmRemove = async () => {
+    const row = removeTarget;
+    if (!row) return;
+    setRemoving(true);
+    setRespondError("");
+    try {
+      await api.delete(`/api/friends/${row.id}`);
+      setFriends((prev) => prev.filter((f) => f.id !== row.id));
+      setRemoveTarget(null);
+      toast.success("Friend removed.");
+    } catch (err) {
+      setRespondError(
+        err?.response?.data?.message || "Could not remove friend."
+      );
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -274,16 +311,36 @@ export default function Friends() {
                         ID #{peerId} &middot; {row.status}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        window.location.assign(`/chat`);
-                      }}
-                      className="btn-ghost text-xs"
-                    >
-                      <IconCrosshair className="h-3.5 w-3.5" />
-                      Message
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          report({ userId: peerId, label: peerName })
+                        }
+                        className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-rose-500/40 hover:text-rose-300"
+                        title="Report player"
+                      >
+                        <IconFlag className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRemoveTarget({ ...row, peerName })}
+                        className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-400 transition hover:border-rose-500/40 hover:text-rose-300"
+                        title="Remove friend"
+                      >
+                        <IconTrash className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          window.location.assign(`/chat`);
+                        }}
+                        className="btn-ghost text-xs"
+                      >
+                        <IconCrosshair className="h-3.5 w-3.5" />
+                        Message
+                      </button>
+                    </div>
                   </li>
                 );
               })}
@@ -348,6 +405,20 @@ export default function Friends() {
           </ul>
         )}
       </section>
+
+      <ConfirmModal
+        isOpen={!!removeTarget}
+        onClose={() => !removing && setRemoveTarget(null)}
+        onConfirm={confirmRemove}
+        busy={removing}
+        title="Remove friend"
+        message={
+          removeTarget
+            ? `Remove ${removeTarget.peerName} from your friends? You can always send a new request later.`
+            : "Remove this friend?"
+        }
+        confirmLabel="Remove friend"
+      />
     </div>
   );
 }

@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../services/api";
+import { resolveMediaUrl } from "../utils/media";
+import useBadgeStore from "../store/badgeStore";
 import {
   IconBell,
-  IconCrosshair,
+  IconChat,
+  IconComment,
+  IconHeart,
   IconRefresh,
   IconSparkle,
   IconTrophy,
@@ -15,10 +19,25 @@ const TYPE_META = {
     icon: <IconUsers className="h-4 w-4" />,
     tone: "border-cyan-500/30 bg-cyan-500/10 text-cyan-200",
   },
-  message: {
-    label: "Message",
-    icon: <IconCrosshair className="h-4 w-4" />,
+  friend_accepted: {
+    label: "Friend accepted",
+    icon: <IconUsers className="h-4 w-4" />,
+    tone: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
+  },
+  new_message: {
+    label: "New message",
+    icon: <IconChat className="h-4 w-4" />,
     tone: "border-violet-500/30 bg-violet-500/10 text-violet-200",
+  },
+  reel_liked: {
+    label: "Reel liked",
+    icon: <IconHeart className="h-4 w-4" />,
+    tone: "border-rose-500/30 bg-rose-500/10 text-rose-200",
+  },
+  reel_commented: {
+    label: "New comment",
+    icon: <IconComment className="h-4 w-4" />,
+    tone: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-200",
   },
   tournament: {
     label: "Tournament",
@@ -34,6 +53,15 @@ const TYPE_META = {
 
 function metaFor(type) {
   return TYPE_META[type] || TYPE_META.default;
+}
+
+/** Resolve the human message + optional sender avatar from a notification. */
+function notificationText(n) {
+  return n?.data?.message || n?.content || n?.message || "New activity";
+}
+function notificationAvatar(n) {
+  const a = n?.data?.sender_avatar;
+  return a ? resolveMediaUrl(a) : "";
 }
 
 function timeAgo(value) {
@@ -96,9 +124,16 @@ export default function Notifications() {
   };
 
   const markAllRead = async () => {
-    const unread = items.filter((n) => !n.is_read);
-    for (const n of unread) {
-      await markRead(n.id);
+    if (!items.some((n) => !n.is_read)) return;
+    // Optimistic — flip everything, then call the bulk endpoint.
+    setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    try {
+      await api.post("/api/notifications/read-all");
+    } catch (err) {
+      setActionError(
+        err?.response?.data?.message || "Could not mark all as read."
+      );
+      load();
     }
   };
 
@@ -112,6 +147,13 @@ export default function Notifications() {
     () => items.filter((n) => !n.is_read).length,
     [items]
   );
+
+  // Keep the sidebar/navbar badge in sync with what's actually on screen —
+  // marking items read here clears the badge without waiting for the poller.
+  const setUnreadNotifications = useBadgeStore((s) => s.setUnreadNotifications);
+  useEffect(() => {
+    if (!loading) setUnreadNotifications(unreadCount);
+  }, [loading, unreadCount, setUnreadNotifications]);
 
   return (
     <div className="w-full space-y-6">
@@ -227,6 +269,7 @@ export default function Notifications() {
             {filtered.map((n) => {
               const meta = metaFor(n.type);
               const busy = busyIds.has(n.id);
+              const avatar = notificationAvatar(n);
               return (
                 <li
                   key={n.id}
@@ -236,10 +279,25 @@ export default function Notifications() {
                       : "bg-gradient-to-r from-violet-600/10 to-transparent"
                   }`}
                 >
-                  <span
-                    className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl border ${meta.tone}`}
-                  >
-                    {meta.icon}
+                  <span className="relative mt-0.5 shrink-0">
+                    {avatar ? (
+                      <img
+                        src={avatar}
+                        alt=""
+                        className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/10"
+                      />
+                    ) : (
+                      <span
+                        className={`grid h-10 w-10 place-items-center rounded-xl border ${meta.tone}`}
+                      >
+                        {meta.icon}
+                      </span>
+                    )}
+                    <span
+                      className={`absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-lg border ${meta.tone}`}
+                    >
+                      {meta.icon}
+                    </span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -252,7 +310,7 @@ export default function Notifications() {
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-zinc-100">
-                      {n.message || n.content || "New activity"}
+                      {notificationText(n)}
                     </p>
                   </div>
                   {!n.is_read && (

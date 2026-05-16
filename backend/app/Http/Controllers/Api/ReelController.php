@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notification;
 use App\Models\Reel;
 use App\Models\ReelComment;
 use App\Models\ReelLike;
@@ -126,6 +127,23 @@ class ReelController extends Controller
             ReelLike::create(['reel_id' => $reel->id, 'user_id' => $userId]);
             $reel->increment('likes_count');
             $liked = true;
+
+            // Notify the reel owner (not when liking your own reel).
+            if ((int) $reel->user_id !== (int) $userId) {
+                $actor = $request->user();
+                $actor->loadMissing('profile');
+                Notification::createFor(
+                    (int) $reel->user_id,
+                    'reel_liked',
+                    "{$actor->name} liked your reel",
+                    [
+                        'sender_id' => $actor->id,
+                        'sender_name' => $actor->name,
+                        'sender_avatar' => optional($actor->profile)->avatar_url,
+                        'reel_id' => $reel->id,
+                    ]
+                );
+            }
         }
 
         return response()->json([
@@ -198,6 +216,23 @@ class ReelController extends Controller
         $reel->increment('comments_count');
         $comment->load(['user:id,name,role', 'user.profile']);
         $comment->is_mine = true;
+
+        // Notify the reel owner (not when commenting on your own reel).
+        if ((int) $reel->user_id !== (int) $request->user()->id) {
+            $actor = $request->user();
+            $actor->loadMissing('profile');
+            Notification::createFor(
+                (int) $reel->user_id,
+                'reel_commented',
+                "{$actor->name} commented on your reel",
+                [
+                    'sender_id' => $actor->id,
+                    'sender_name' => $actor->name,
+                    'sender_avatar' => optional($actor->profile)->avatar_url,
+                    'reel_id' => $reel->id,
+                ]
+            );
+        }
 
         return response()->json([
             'comment' => $comment,

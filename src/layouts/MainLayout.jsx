@@ -5,6 +5,8 @@ import { getUser } from "../utils/auth";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Toaster from "../components/Toast";
+import Reporter from "../components/Reporter";
+import BadgePoller from "../components/BadgePoller";
 import {
   IconBell,
   IconCrosshair,
@@ -233,6 +235,8 @@ export default function MainLayout() {
         </div>
 
         <Toaster />
+        <Reporter />
+        <BadgePoller />
       </div>
     </div>
   );

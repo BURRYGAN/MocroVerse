@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { getCachedAvatar, getUser, hasRole } from "../utils/auth";
+import useBadgeStore from "../store/badgeStore";
 import Avatar from "./Avatar";
 import {
   IconBell,
@@ -30,9 +31,27 @@ const SECTIONS = [
   {
     label: "Social",
     items: [
-      { name: "Friends", path: "/friends", icon: IconUsers },
-      { name: "Chat", path: "/chat", icon: IconChat },
-      { name: "Notifications", path: "/notifications", icon: IconBell },
+      {
+        name: "Friends",
+        path: "/friends",
+        icon: IconUsers,
+        countKey: "pendingFriendRequests",
+        tone: "violet",
+      },
+      {
+        name: "Chat",
+        path: "/chat",
+        icon: IconChat,
+        countKey: "unreadMessages",
+        tone: "rose",
+      },
+      {
+        name: "Notifications",
+        path: "/notifications",
+        icon: IconBell,
+        countKey: "unreadNotifications",
+        tone: "rose",
+      },
       { name: "Reels", path: "/reels", icon: IconReel },
       { name: "Streamers", path: "/streamer", icon: IconStream },
     ],
@@ -46,10 +65,34 @@ const SECTIONS = [
   },
 ];
 
+const COUNT_TONES = {
+  rose: "bg-rose-500 text-white",
+  violet: "bg-violet-500 text-white",
+};
+
+/** Numeric activity badge — caps display at 99+, renders nothing at zero. */
+function CountBadge({ count, tone }) {
+  if (!count) return null;
+  return (
+    <span
+      className={`grid h-5 min-w-[1.25rem] place-items-center rounded-full px-1.5 text-[10px] font-bold leading-none ${
+        COUNT_TONES[tone] || COUNT_TONES.rose
+      }`}
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 export default function Sidebar() {
   const user = getUser();
   const showAdmin = hasRole("admin", "moderator");
   const [avatarUrl, setAvatarUrl] = useState(() => getCachedAvatar());
+  const counts = {
+    unreadMessages: useBadgeStore((s) => s.unreadMessages),
+    unreadNotifications: useBadgeStore((s) => s.unreadNotifications),
+    pendingFriendRequests: useBadgeStore((s) => s.pendingFriendRequests),
+  };
 
   useEffect(() => {
     const onAvatar = (e) => setAvatarUrl(e.detail || "");
@@ -103,6 +146,12 @@ export default function Sidebar() {
                         <link.icon className="h-4 w-4" />
                       </span>
                       <span className="flex-1 truncate">{link.name}</span>
+                      {link.countKey && (
+                        <CountBadge
+                          count={counts[link.countKey]}
+                          tone={link.tone}
+                        />
+                      )}
                       {link.badge && (
                         <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300">
                           {link.badge}

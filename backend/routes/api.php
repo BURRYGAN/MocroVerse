@@ -57,9 +57,12 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
     Route::post('/friends/respond/{id}', [FriendController::class, 'respondRequest']);
     Route::get('/friends', [FriendController::class, 'listFriends']);
     Route::get('/friends/pending', [FriendController::class, 'pendingRequests']);
+    Route::get('/friends/pending-count', [FriendController::class, 'pendingCount']);
+    Route::delete('/friends/{id}', [FriendController::class, 'removeFriend']);
 
     // Chat
     Route::post('/messages', [MessageController::class, 'sendMessage']);
+    Route::get('/messages/unread-count', [MessageController::class, 'unreadCount']);
     Route::get('/messages/{userId}', [MessageController::class, 'getConversation']);
 
     // Reels
@@ -92,6 +95,8 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 
     // Reports
