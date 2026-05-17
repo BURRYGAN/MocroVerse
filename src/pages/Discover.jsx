@@ -24,19 +24,20 @@ const FEATURES = [
   { icon: "🔔", title: "Notifications", text: "Never miss a moment." },
 ];
 
-/** Shown while the 3D bundle + spaceship model download. */
+/** Shown while the 3D bundle + rocket model download. */
 function RocketLoader() {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#05050f]">
-      <div className="relative">
-        <div className="animate-pulse text-8xl">🚀</div>
-        <div className="absolute inset-0 animate-ping rounded-full bg-purple-500/20" />
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-[#03030a]">
+      <div className="relative flex h-24 w-24 items-center justify-center">
+        <div className="absolute inset-0 animate-ping rounded-full border-2 border-purple-500/30" />
+        <div className="absolute inset-2 animate-spin rounded-full border-2 border-cyan-500/50" />
+        <div className="text-4xl">🚀</div>
       </div>
-      <div className="mt-8 animate-pulse text-xl font-black uppercase tracking-[0.5em] text-purple-400">
+      <div className="text-lg font-black uppercase tracking-[0.4em] text-purple-300">
         Loading Universe
       </div>
-      <div className="mt-6 h-0.5 w-48 overflow-hidden rounded bg-gray-800">
-        <div className="h-full w-2/3 animate-pulse rounded bg-gradient-to-r from-purple-500 to-cyan-500" />
+      <div className="h-px w-40 overflow-hidden rounded bg-gray-800">
+        <div className="h-full w-1/2 animate-pulse bg-gradient-to-r from-purple-500 to-cyan-400" />
       </div>
     </div>
   );
