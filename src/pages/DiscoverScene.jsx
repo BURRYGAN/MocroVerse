@@ -21,40 +21,38 @@ function clamp01(v) {
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-function easeOutBack(t) {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 /* -------------------------------------------------------------------------- */
 /*  Data                                                                       */
 /* -------------------------------------------------------------------------- */
 
-// Material theme per part role (the spec's MocroVerse palette).
+// Material theme per part role — bright enough to read against the dark scene.
 const ROLE_MAT = {
-  hull: { color: "#7c3aed", emissive: "#4c1d95", emissiveIntensity: 0.5, metalness: 0.8, roughness: 0.2 },
-  panel: { color: "#0f172a", emissive: "#1e1b4b", emissiveIntensity: 0.12, metalness: 0.95, roughness: 0.05 },
-  glass: { color: "#0e7490", emissive: "#06b6d4", emissiveIntensity: 0.6, metalness: 0.9, roughness: 0, transparent: true, opacity: 0.75 },
-  engineCyan: { color: "#06b6d4", emissive: "#06b6d4", emissiveIntensity: 3, metalness: 0, roughness: 0 },
-  enginePurple: { color: "#a855f7", emissive: "#7c3aed", emissiveIntensity: 3, metalness: 0, roughness: 0 },
-  fence: { color: "#1e1b4b", emissive: "#312e81", emissiveIntensity: 0.2, metalness: 1, roughness: 0.1 },
+  hull: { color: "#9333ea", emissive: "#7c3aed", emissiveIntensity: 0.8, metalness: 0.6, roughness: 0.3 },
+  panel: { color: "#1e293b", emissive: "#312e81", emissiveIntensity: 0.3, metalness: 0.8, roughness: 0.2 },
+  glass: { color: "#22d3ee", emissive: "#06b6d4", emissiveIntensity: 1, metalness: 0.5, roughness: 0, transparent: true, opacity: 0.8 },
+  engineCyan: { color: "#67e8f9", emissive: "#06b6d4", emissiveIntensity: 5, metalness: 0.3, roughness: 0.4 },
+  enginePurple: { color: "#c084fc", emissive: "#a855f7", emissiveIntensity: 5, metalness: 0.3, roughness: 0.4 },
+  fence: { color: "#475569", emissive: "#312e81", emissiveIntensity: 0.35, metalness: 0.85, roughness: 0.35 },
 };
 
-// The 11 mesh parts, in GLB traversal order. `dir` is the world-space
-// offset each part flies in from; `range` is its scroll-progress window.
+// The 11 mesh parts, in GLB traversal order. `dir` = the world-space offset
+// the part flies in from. Assembly timing is staggered by index.
 const PARTS = [
-  { role: "hull", dir: [-12, 3, 0], range: [0.0, 0.1] },
-  { role: "panel", dir: [0, 15, 0], range: [0.1, 0.19] },
-  { role: "panel", dir: [12, -3, 0], range: [0.19, 0.28] },
-  { role: "panel", dir: [0, -15, 0], range: [0.28, 0.37] },
-  { role: "panel", dir: [-12, -3, 5], range: [0.37, 0.46] },
-  { role: "panel", dir: [8, 8, -8], range: [0.46, 0.55] },
-  { role: "panel", dir: [-8, 8, 8], range: [0.55, 0.64] },
-  { role: "glass", dir: [0, 0, 15], range: [0.64, 0.72] },
-  { role: "engineCyan", dir: [0, -12, -8], range: [0.72, 0.78] },
-  { role: "enginePurple", dir: [-8, -8, -8], range: [0.78, 0.83] },
-  { role: "fence", dir: [8, -8, -8], range: [0.83, 0.88] },
+  { role: "hull", dir: [-15, 0, 0] },
+  { role: "panel", dir: [15, 0, 0] },
+  { role: "panel", dir: [0, 15, 0] },
+  { role: "panel", dir: [0, -15, 0] },
+  { role: "panel", dir: [0, 0, 15] },
+  { role: "panel", dir: [-10, 10, 0] },
+  { role: "panel", dir: [10, 10, 0] },
+  { role: "glass", dir: [-10, -10, 0] },
+  { role: "engineCyan", dir: [10, -10, 0] },
+  { role: "enginePurple", dir: [0, 10, 10] },
+  { role: "fence", dir: [0, -10, -10] },
 ];
 
 const CARDS = [
@@ -68,7 +66,8 @@ const CARDS = [
   { icon: "🎮", num: 8, title: "Join the Community", desc: "10,000+ Moroccan gamers already playing. Your universe awaits.", stat: "10K+ players", side: "right", range: [0.64, 0.88] },
 ];
 
-// Star + trail point pools — built once so Math.random() stays out of render.
+const ASSEMBLY_SPAN = 0.88; // parts finish assembling by 88% scroll
+
 function makeStars(n, spread) {
   const a = new Float32Array(n * 3);
   for (let i = 0; i < a.length; i += 1) a[i] = (Math.random() - 0.5) * spread;
@@ -91,6 +90,7 @@ const TRAIL_SEED = (() => {
 const STYLES = `
 .dv-card { transition: opacity .7s ease, transform .7s ease; }
 .dv-dot { transition: all .35s ease; }
+.dv-dot-on { width: 1rem; height: 1rem; background: #a855f7; box-shadow: 0 0 15px #a855f7; }
 `;
 
 /* -------------------------------------------------------------------------- */
@@ -115,8 +115,7 @@ function EngineTrail({ progressRef, position }) {
       }
     }
     pts.geometry.attributes.position.needsUpdate = true;
-    const p = progressRef.current;
-    pts.material.opacity = clamp01((p - 0.5) / 0.12) * 0.7;
+    pts.material.opacity = clamp01((progressRef.current - 0.5) / 0.12) * 0.7;
   });
 
   return (
@@ -141,83 +140,110 @@ function SpaceshipModel({ progressRef }) {
   const shipGroup = useRef(null);
   const meshes = useRef([]);
 
-  // Centre + scale the model to ~7 units (computed from the assembled scene).
+  // Centre + scale the model to ~6.5 units (computed from the assembled scene).
   const fit = useMemo(() => {
     const box = new THREE.Box3().setFromObject(scene);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const s = 7 / Math.max(size.x, size.y, size.z);
+    const s = 6.5 / Math.max(size.x, size.y, size.z);
     return { scale: s, offset: [-center.x * s, -center.y * s, -center.z * s] };
   }, [scene]);
 
-  // Collect the 11 meshes and recolour each by its part role.
+  // Collect the 11 meshes, recolour each, store its assembled (final) position
+  // and move it out to a scattered start so nothing "explodes" on load.
   useEffect(() => {
     const list = [];
     scene.traverse((o) => {
       if (o.isMesh) list.push(o);
     });
     meshes.current = list;
+
+    const box = new THREE.Box3().setFromObject(scene);
+    console.log(
+      "[Discover] model center:",
+      box.getCenter(new THREE.Vector3()),
+      "size:",
+      box.getSize(new THREE.Vector3()),
+      "applied scale:",
+      fit.scale
+    );
+
+    const inv = 1 / fit.scale;
     const created = [];
     list.forEach((mesh, i) => {
       const part = PARTS[i];
-      if (!part) return;
-      const cfg = ROLE_MAT[part.role];
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(cfg.color),
-        emissive: new THREE.Color(cfg.emissive),
-        emissiveIntensity: cfg.emissiveIntensity,
-        metalness: cfg.metalness,
-        roughness: cfg.roughness,
-        transparent: !!cfg.transparent,
-        opacity: cfg.opacity ?? 1,
-      });
-      const old = mesh.material;
-      mesh.material = mat;
-      if (old && old.dispose) old.dispose();
-      mesh.position.set(0, 0, 0);
-      created.push(mat);
+      if (part) {
+        const cfg = ROLE_MAT[part.role];
+        const mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(cfg.color),
+          emissive: new THREE.Color(cfg.emissive),
+          emissiveIntensity: cfg.emissiveIntensity,
+          metalness: cfg.metalness,
+          roughness: cfg.roughness,
+          transparent: !!cfg.transparent,
+          opacity: cfg.opacity ?? 1,
+        });
+        const old = mesh.material;
+        mesh.material = mat;
+        if (old && old.dispose) old.dispose();
+        created.push(mat);
+      }
+      mesh.userData.finalPos = mesh.position.clone();
+      const dir = (part || PARTS[i % PARTS.length]).dir;
+      mesh.position.set(
+        mesh.userData.finalPos.x + dir[0] * inv,
+        mesh.userData.finalPos.y + dir[1] * inv,
+        mesh.userData.finalPos.z + dir[2] * inv
+      );
     });
+
     return () => {
       // Leave the cached scene assembled for any future remount.
-      list.forEach((m) => m.position.set(0, 0, 0));
+      list.forEach((m) => {
+        if (m.userData.finalPos) m.position.copy(m.userData.finalPos);
+      });
       created.forEach((m) => m.dispose());
     };
-  }, [scene]);
+  }, [scene, fit]);
 
   useFrame((state, delta) => {
     const progress = progressRef.current;
     const t = state.clock.elapsedTime;
-    const inv = 1 / fit.scale;
     const list = meshes.current;
+    const inv = 1 / fit.scale;
+    const n = list.length;
 
-    for (let i = 0; i < list.length && i < PARTS.length; i += 1) {
+    for (let i = 0; i < n; i += 1) {
       const mesh = list[i];
-      const part = PARTS[i];
-      const [ps, pe] = part.range;
-      const raw = clamp01((progress - ps) / (pe - ps));
-      const eased = easeOutBack(raw);
-      const k = 1 - eased;
-      mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, part.dir[0] * inv * k, 0.12);
-      mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, part.dir[1] * inv * k, 0.12);
-      mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, part.dir[2] * inv * k, 0.12);
+      const fp = mesh.userData.finalPos;
+      if (!fp) continue;
+      const part = PARTS[i] || PARTS[i % PARTS.length];
 
-      const base = ROLE_MAT[part.role].emissiveIntensity;
-      let e = base;
-      // Snap flash as the part locks in.
-      if (raw > 0.85) {
-        e += Math.sin(clamp01((raw - 0.85) / 0.15) * Math.PI) * 2.4;
+      // Staggered window — all parts assembled by ASSEMBLY_SPAN.
+      const pStart = (i / n) * (ASSEMBLY_SPAN - 0.18);
+      const raw = clamp01((progress - pStart) / 0.18);
+      const k = 1 - easeOutCubic(raw);
+
+      mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, fp.x + part.dir[0] * inv * k, 0.15);
+      mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, fp.y + part.dir[1] * inv * k, 0.15);
+      mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, fp.z + part.dir[2] * inv * k, 0.15);
+
+      if (mesh.material) {
+        const base = ROLE_MAT[part.role].emissiveIntensity;
+        let e = base;
+        if (raw > 0.85) {
+          e += Math.sin(clamp01((raw - 0.85) / 0.15) * Math.PI) * 2;
+        }
+        if (progress > 0.86 && (part.role === "engineCyan" || part.role === "enginePurple")) {
+          e = 5 + Math.sin(t * 4) * 1.5;
+        }
+        mesh.material.emissiveIntensity = e;
       }
-      // Engine pulse once assembled.
-      if (progress > 0.88 && (part.role === "engineCyan" || part.role === "enginePurple")) {
-        e = 3 + Math.sin(t * 4) * 1;
-      }
-      if (mesh.material) mesh.material.emissiveIntensity = e;
     }
 
-    if (shipGroup.current && progress > 0.88) {
+    if (shipGroup.current && progress > 0.86) {
       shipGroup.current.position.y = Math.sin(t * 0.8) * 0.05;
-      shipGroup.current.rotation.y += delta * 0.3;
-      shipGroup.current.rotation.x = Math.sin(t * 0.4) * 0.05;
+      shipGroup.current.rotation.y += delta * 0.25;
     }
   });
 
@@ -226,8 +252,8 @@ function SpaceshipModel({ progressRef }) {
       <group scale={fit.scale} position={fit.offset}>
         <primitive object={scene} />
       </group>
-      <EngineTrail progressRef={progressRef} position={[-1.3, -1.5, -2.4]} />
-      <EngineTrail progressRef={progressRef} position={[1.3, -1.5, -2.4]} />
+      <EngineTrail progressRef={progressRef} position={[-1.3, -1.4, -2.3]} />
+      <EngineTrail progressRef={progressRef} position={[1.3, -1.4, -2.3]} />
     </group>
   );
 }
@@ -255,35 +281,9 @@ function StarField() {
   );
 }
 
-function OrbitLight() {
-  const ref = useRef(null);
-  useFrame((state) => {
-    if (!ref.current) return;
-    ref.current.position.x = Math.sin(state.clock.elapsedTime * 0.5) * 8;
-    ref.current.position.z = Math.cos(state.clock.elapsedTime * 0.5) * 8;
-  });
-  return <pointLight ref={ref} position={[8, 4, 0]} intensity={2} color="#a855f7" />;
-}
-
-function CameraRig({ progressRef }) {
+function CameraLook() {
   const camera = useThree((s) => s.camera);
-  const target = useRef(new THREE.Vector3(0, 2, 10));
-  useFrame(() => {
-    const p = progressRef.current;
-    const tg = target.current;
-    if (p < 0.3) {
-      tg.set(0, 2, 10);
-    } else if (p < 0.6) {
-      tg.set(Math.sin(p * Math.PI * 2) * 3, 2 + Math.sin(p * Math.PI) * 1, 10);
-    } else if (p < 0.85) {
-      tg.set(0, 2, 10 - ((p - 0.6) / 0.25) * 5);
-    } else {
-      const k = clamp01((p - 0.85) / 0.15);
-      tg.set(0, 2 + k * 3, 5 + k * 10);
-    }
-    camera.position.lerp(tg, 0.02);
-    camera.lookAt(0, 0, 0);
-  });
+  useFrame(() => camera.lookAt(0, 0, 0));
   return null;
 }
 
@@ -315,10 +315,8 @@ function Overlay({ progressRef }) {
         const dot = dotRefs.current[i];
         if (dot) dot.classList.toggle("dv-dot-on", p >= c.range[0]);
       }
-      const assembled = Math.min(1, p / 0.88);
-      if (lineRef.current) {
-        lineRef.current.style.height = `${assembled * 100}%`;
-      }
+      const assembled = Math.min(1, p / ASSEMBLY_SPAN);
+      if (lineRef.current) lineRef.current.style.height = `${assembled * 100}%`;
       if (pctRef.current) {
         pctRef.current.textContent = `${Math.round(assembled * 100)}% assembled 🔧`;
       }
@@ -333,7 +331,6 @@ function Overlay({ progressRef }) {
 
   return (
     <div className="relative z-10">
-      {/* Hero */}
       <section className="flex h-screen flex-col items-center justify-center px-6 text-center">
         <div className="bg-gradient-to-r from-purple-400 via-fuchsia-300 to-cyan-400 bg-clip-text text-7xl font-black leading-none tracking-tighter text-transparent sm:text-8xl md:text-[120px]">
           MOCRO
@@ -350,10 +347,8 @@ function Overlay({ progressRef }) {
         </div>
       </section>
 
-      {/* Assembly scroll zone — transparent, drives the 3D animation */}
       <section style={{ height: "600vh" }} aria-hidden />
 
-      {/* Reveal */}
       <section className="flex h-[50vh] items-center justify-center px-6 text-center">
         <h2
           className="animate-pulse text-4xl font-black md:text-6xl"
@@ -363,7 +358,6 @@ function Overlay({ progressRef }) {
         </h2>
       </section>
 
-      {/* Launch */}
       <section className="flex h-[50vh] items-center justify-center px-6 text-center">
         <div className="rounded-3xl border border-purple-500/30 bg-black/55 p-10 backdrop-blur-md">
           <h2 className="text-3xl font-black md:text-5xl">
@@ -389,7 +383,6 @@ function Overlay({ progressRef }) {
         </div>
       </section>
 
-      {/* Feature cards — fixed to viewport edges, shown by scroll */}
       {CARDS.map((c, i) => (
         <div
           key={c.num}
@@ -418,7 +411,6 @@ function Overlay({ progressRef }) {
         </div>
       ))}
 
-      {/* Progress sidebar */}
       <div className="fixed right-5 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-3 md:flex">
         <div className="relative flex flex-col items-center gap-3">
           <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-gray-700" />
@@ -454,11 +446,11 @@ function Overlay({ progressRef }) {
 
 export default function DiscoverScene() {
   const progress = useScrollProgress();
-  const caOffset = useMemo(() => new THREE.Vector2(0.0008, 0.0008), []);
+  const caOffset = useMemo(() => new THREE.Vector2(0.0006, 0.0006), []);
 
   return (
     <div className="relative -mx-4 -my-6 overflow-x-hidden bg-[#05050f] text-white md:mx-0">
-      <style>{`${STYLES}\n.dv-dot-on { width: 1rem; height: 1rem; background: #a855f7; box-shadow: 0 0 15px #a855f7; }`}</style>
+      <style>{STYLES}</style>
 
       <Canvas
         style={{
@@ -470,27 +462,28 @@ export default function DiscoverScene() {
           zIndex: 0,
           pointerEvents: "none",
         }}
-        camera={{ position: [0, 2, 10], fov: 50 }}
+        camera={{ position: [0, 2, 8], fov: 50 }}
         gl={{ antialias: true, alpha: false }}
         dpr={[1, 2]}
       >
         <color attach="background" args={["#05050f"]} />
 
-        <ambientLight intensity={0.15} />
-        <pointLight position={[8, 8, 8]} intensity={3} color="#ffffff" />
-        <pointLight position={[0, -5, 3]} intensity={2} color="#7c3aed" />
-        <pointLight position={[0, 2, -8]} intensity={2.5} color="#06b6d4" />
-        <spotLight position={[0, 15, 5]} angle={0.3} penumbra={0.8} intensity={4} color="#a855f7" />
-        <OrbitLight />
+        <ambientLight intensity={1.5} />
+        <directionalLight position={[5, 5, 5]} intensity={3} color="#ffffff" />
+        <directionalLight position={[-5, 3, 5]} intensity={2} color="#a855f7" />
+        <directionalLight position={[0, -5, 5]} intensity={1.5} color="#06b6d4" />
+        <pointLight position={[0, 0, 8]} intensity={4} color="#ffffff" />
+        <pointLight position={[3, 3, 3]} intensity={3} color="#7c3aed" />
+        <pointLight position={[-3, -3, 3]} intensity={3} color="#06b6d4" />
 
         <StarField />
         <SpaceshipModel progressRef={progress} />
-        <CameraRig progressRef={progress} />
+        <CameraLook />
 
         <EffectComposer>
-          <Bloom luminanceThreshold={0.15} luminanceSmoothing={0.85} intensity={2.2} mipmapBlur />
+          <Bloom luminanceThreshold={0.55} luminanceSmoothing={0.85} intensity={0.9} mipmapBlur />
           <ChromaticAberration offset={caOffset} radialModulation={false} modulationOffset={0} />
-          <Vignette eskil={false} offset={0.1} darkness={0.8} />
+          <Vignette eskil={false} offset={0.15} darkness={0.55} />
         </EffectComposer>
 
         <AdaptiveDpr pixelated />
