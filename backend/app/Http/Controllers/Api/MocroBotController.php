@@ -35,53 +35,91 @@ class MocroBotController extends Controller
 
         $apiKey = config('services.gemini.key');
 
+        // Debug — confirm the key is loaded from config (remove once verified).
+        Log::info('Gemini key check', [
+            'key_exists' => ! empty($apiKey),
+            'key_first_6' => substr((string) $apiKey, 0, 6),
+            'key_length' => strlen((string) $apiKey),
+        ]);
+
         if (! $apiKey) {
             return response()->json([
                 'reply' => 'MocroBot is not configured yet — no API key. 🤖',
             ], 503);
         }
 
-        $model = config('services.gemini.model', 'gemini-2.0-flash');
-        $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+        $payload = [
+            'contents' => [[
+                'parts' => [[
+                    'text' => self::SYSTEM_PROMPT
+                        . "\n\nUser message: " . $validated['message'],
+                ]],
+            ]],
+            'generationConfig' => [
+                'temperature' => 0.7,
+                'maxOutputTokens' => 300,
+                // Gemini 2.5 models "think" by default, which would burn the
+                // output-token budget before any reply text is produced.
+                'thinkingConfig' => ['thinkingBudget' => 0],
+            ],
+        ];
 
-        try {
-            $response = Http::timeout(20)
-                ->withQueryParameters(['key' => $apiKey])
-                ->post($endpoint, [
-                    'contents' => [[
-                        'parts' => [[
-                            'text' => self::SYSTEM_PROMPT
-                                . "\n\nUser message: " . $validated['message'],
-                        ]],
-                    ]],
-                    'generationConfig' => [
-                        'temperature' => 0.7,
-                        'maxOutputTokens' => 300,
-                    ],
+        // Try the primary model, then fall back to the lite model when the
+        // primary is rate-limited — each model has its own free-tier quota.
+        $models = array_values(array_unique(array_filter([
+            config('services.gemini.model', 'gemini-2.0-flash'),
+            config('services.gemini.fallback_model', 'gemini-2.0-flash-lite'),
+        ])));
+
+        $lastStatus = null;
+
+        foreach ($models as $model) {
+            try {
+                $response = Http::timeout(12)
+                    ->withQueryParameters(['key' => $apiKey])
+                    ->post(
+                        "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent",
+                        $payload
+                    );
+            } catch (Throwable $e) {
+                Log::warning('MocroBot request threw', [
+                    'model' => $model,
+                    'error' => $e->getMessage(),
                 ]);
-        } catch (Throwable $e) {
-            Log::warning('MocroBot request threw', ['error' => $e->getMessage()]);
+                $lastStatus = 'exception';
+                continue;
+            }
 
-            return response()->json([
-                'reply' => 'MocroBot is offline right now. Try again later! 🤖',
-            ], 502);
-        }
+            if ($response->successful()) {
+                $reply = $response->json('candidates.0.content.parts.0.text');
 
-        if ($response->failed()) {
-            // Log status only — never the URL, which carries the API key.
+                return response()->json([
+                    'reply' => $reply
+                        ? trim($reply)
+                        : 'I could not process that. Try again! 🎮',
+                ]);
+            }
+
+            // Log the body (the API key lives in the query string, not the
+            // body) so quota vs. availability issues are diagnosable.
             Log::warning('MocroBot Gemini API error', [
+                'model' => $model,
                 'status' => $response->status(),
+                'body' => mb_substr($response->body(), 0, 500),
             ]);
+            $lastStatus = $response->status();
 
-            return response()->json([
-                'reply' => 'MocroBot is offline right now. Try again later! 🤖',
-            ], 502);
+            // Only a 429 (rate limit) is worth retrying on another model;
+            // 4xx like a bad key or missing model won't be fixed by it.
+            if ($response->status() !== 429) {
+                break;
+            }
         }
 
-        $reply = $response->json('candidates.0.content.parts.0.text');
+        $reply = $lastStatus === 429
+            ? 'MocroBot is a bit busy right now (rate limit) — try again in a minute! 🕑'
+            : 'MocroBot is offline right now. Try again later! 🤖';
 
-        return response()->json([
-            'reply' => $reply ? trim($reply) : 'I could not process that. Try again! 🎮',
-        ]);
+        return response()->json(['reply' => $reply], 502);
     }
 }

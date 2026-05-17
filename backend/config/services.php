@@ -48,9 +48,12 @@ return [
     ],
 
     // MocroBot — Google Gemini generative API.
+    // The fallback model is tried when the primary returns 429 (rate limit);
+    // flash-lite sits in a separate, higher free-tier quota bucket.
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'fallback_model' => env('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash-lite'),
     ],
 
 ];
