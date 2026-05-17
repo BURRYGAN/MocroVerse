@@ -12,6 +12,7 @@ import {
   IconMap,
   IconReel,
   IconShield,
+  IconSparkle,
   IconStream,
   IconTrophy,
   IconUser,
@@ -22,6 +23,7 @@ const SECTIONS = [
   {
     label: "Play",
     items: [
+      { name: "Discover", path: "/discover", icon: IconSparkle, badge: "NEW" },
       { name: "Home", path: "/", icon: IconHome },
       { name: "Tournaments", path: "/tournaments", icon: IconTrophy, badge: "NEW" },
       { name: "Looking for Group", path: "/lfg", icon: IconCrosshair },

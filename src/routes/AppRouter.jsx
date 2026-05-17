@@ -8,6 +8,7 @@ import GuestRoute from "./GuestRoute";
 import RoleRoute from "./RoleRoute";
 
 const Home = lazy(() => import("../pages/Home"));
+const Discover = lazy(() => import("../pages/Discover"));
 const Profile = lazy(() => import("../pages/Profile"));
 const Friends = lazy(() => import("../pages/Friends"));
 const Chat = lazy(() => import("../pages/Chat"));
@@ -76,6 +77,14 @@ export default function AppRouter() {
           element={
             <Suspense fallback={<RouteFallback />}>
               <Home />
+            </Suspense>
+          }
+        />
+        <Route
+          path="discover"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <Discover />
             </Suspense>
           }
         />
