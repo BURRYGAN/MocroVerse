@@ -32,7 +32,10 @@
       "Bash(sed -n '750,758p' src/pages/Reels.jsx)",
       "Bash(php -l app/Http/Controllers/Api/FriendController.php)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(php -r ' *)",
+      "Bash(npm run *)",
+      "Bash(php -l app/Http/Controllers/Api/MocroBotController.php)"
     ]
   }
 }
