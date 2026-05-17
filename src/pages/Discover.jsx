@@ -24,24 +24,18 @@ const FEATURES = [
   { icon: "🔔", title: "Notifications", text: "Never miss a moment." },
 ];
 
-/** Shown while the 3D bundle downloads. */
+/** Shown while the 3D bundle + rocket model download. */
 function RocketLoader() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#05050f]">
-      <div className="text-center">
-        <div className="mb-4 text-6xl">
-          <span className="inline-block animate-spin">🚀</span>
-        </div>
-        <div className="text-xl font-bold text-purple-400">
-          Initializing MocroVerse...
-        </div>
-        <div className="mx-auto mt-4 h-1 w-48 overflow-hidden rounded bg-gray-800">
-          <div
-            className="h-full animate-pulse rounded bg-gradient-to-r from-purple-500 to-cyan-500"
-            style={{ width: "60%" }}
-          />
-        </div>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#05050f]">
+      <div className="mb-6 animate-bounce text-7xl">🚀</div>
+      <div className="text-2xl font-black tracking-widest text-purple-400">
+        INITIALIZING MOCROVERSE
       </div>
+      <div className="mt-6 h-1 w-64 overflow-hidden rounded-full bg-gray-800">
+        <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-purple-500 to-cyan-500" />
+      </div>
+      <div className="mt-4 text-sm text-gray-500">Loading 3D assets...</div>
     </div>
   );
 }
