@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
+import { avatarFromProfile } from "../utils/media";
+import Avatar from "../components/Avatar";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import Toaster from "../components/Toast";
@@ -32,28 +34,21 @@ function RailCard({ icon, title, action, children }) {
   );
 }
 
-function friendOtherId(row, selfId) {
-  const a = Number(row.sender_id);
-  const b = Number(row.receiver_id);
-  return a === Number(selfId) ? b : a;
-}
-
-function FriendRow({ peerId }) {
+function FriendRow({ row, selfId }) {
+  // A friend row carries both users — show whichever one isn't me.
+  const mine = Number(row.sender_id) === Number(selfId);
+  const peer = mine ? row.receiver : row.sender;
+  const peerId = mine ? row.receiver_id : row.sender_id;
+  const name = peer?.name || `User #${peerId}`;
   return (
     <Link
       to="/chat"
       className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/[0.04]"
     >
-      <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-xs font-bold text-white">
-        {String(peerId).slice(0, 2)}
-      </div>
+      <Avatar src={avatarFromProfile(peer?.profile)} name={name} size="md" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-zinc-100">
-          User #{peerId}
-        </p>
-        <p className="truncate text-[11px] text-zinc-500">
-          Tap to open chat
-        </p>
+        <p className="truncate text-sm font-medium text-zinc-100">{name}</p>
+        <p className="truncate text-[11px] text-zinc-500">Tap to open chat</p>
       </div>
     </Link>
   );
@@ -156,10 +151,7 @@ export default function MainLayout() {
                 ) : (
                   <div className="space-y-1">
                     {friends.slice(0, 4).map((row) => (
-                      <FriendRow
-                        key={row.id}
-                        peerId={friendOtherId(row, me?.id)}
-                      />
+                      <FriendRow key={row.id} row={row} selfId={me?.id} />
                     ))}
                   </div>
                 )}
