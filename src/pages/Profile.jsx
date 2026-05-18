@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { getUser, setCachedAvatar } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
 import Avatar from "../components/Avatar";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import { toast } from "../utils/toast";
 import {
   IconCamera,
@@ -52,6 +54,7 @@ function Field({ label, name, value, onChange, placeholder, textarea }) {
 }
 
 export default function Profile() {
+  const { t } = useTranslation();
   const cachedUser = getUser();
   const [me, setMe] = useState(cachedUser);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -183,7 +186,7 @@ export default function Profile() {
       const url = avatarFromProfile(updated);
       setAvatarUrl(url);
       setCachedAvatar(url);
-      toast.success("Profile saved.");
+      toast.success(t("profile.profileUpdated"));
     } catch (err) {
       toast.error(
         err?.response?.data?.message || "Could not save your profile."
@@ -347,7 +350,7 @@ export default function Profile() {
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="display-font text-lg font-bold tracking-wide">
-              Edit profile
+              {t("profile.editProfile")}
             </h2>
             <p className="text-xs text-zinc-500">
               These details are visible to other players on MocroVerse.
@@ -421,11 +424,37 @@ export default function Profile() {
                 Reset
               </button>
               <button type="submit" className="btn-primary text-xs" disabled={saving}>
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? "Saving…" : t("profile.saveChanges")}
               </button>
             </div>
           </form>
         )}
+      </section>
+
+      {/* Preferences */}
+      <section className="panel p-6">
+        <div className="mb-4">
+          <h2 className="display-font text-lg font-bold tracking-wide">
+            {t("profile.language")}
+          </h2>
+          <p className="text-xs text-zinc-500">
+            Pick the language used across MocroVerse.
+          </p>
+        </div>
+        <div
+          className="flex items-center justify-between p-4
+                     bg-gray-800/50 rounded-xl border border-gray-700/50"
+        >
+          <div>
+            <p className="text-white font-semibold text-sm">
+              {t("profile.language")}
+            </p>
+            <p className="text-gray-400 text-xs mt-0.5">
+              Choose your preferred language
+            </p>
+          </div>
+          <LanguageSwitcher />
+        </div>
       </section>
     </div>
   );

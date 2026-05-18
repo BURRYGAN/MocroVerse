@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import api from "../services/api";
-
-const WELCOME =
-  "Hey! I'm MocroBot 🤖 Your personal gaming assistant on MocroVerse! " +
-  "Ask me anything about strategies, tips, team building or any game! 🎮";
 
 const QUICK_QUESTIONS = [
   "Best Valorant agents? 🎯",
@@ -20,10 +17,11 @@ function nowTime() {
 }
 
 export default function MocroBot() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const [messages, setMessages] = useState(() => [
-    { role: "bot", text: WELCOME, time: nowTime() },
+    { role: "bot", text: t("mocrobot.welcome"), time: nowTime() },
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -70,9 +68,8 @@ export default function MocroBot() {
     } catch (err) {
       const reply =
         err?.response?.status === 429
-          ? "Whoa, slow down a sec! 🐢 Too many messages — try again in a minute."
-          : err?.response?.data?.reply ||
-            "MocroBot is offline 😴 Try again later.";
+          ? t("mocrobot.rateLimit")
+          : err?.response?.data?.reply || t("mocrobot.offline");
       setMessages((prev) => [
         ...prev,
         { role: "bot", text: reply, time: nowTime() },
@@ -117,10 +114,10 @@ export default function MocroBot() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="display-font text-sm font-extrabold tracking-wide text-white">
-            MocroBot
+            {t("mocrobot.title")}
           </p>
           <p className="truncate text-[11px] text-white/80">
-            Your Gaming AI Assistant
+            {t("mocrobot.subtitle")}
           </p>
         </div>
         <button
@@ -218,7 +215,7 @@ export default function MocroBot() {
           maxLength={500}
           autoComplete="off"
           onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Ask me anything about gaming..."
+          placeholder={t("mocrobot.placeholder")}
           className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-violet-500/50 focus:ring-2 focus:ring-violet-500/10"
         />
         <button

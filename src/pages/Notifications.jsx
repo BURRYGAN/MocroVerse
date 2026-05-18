@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { resolveMediaUrl } from "../utils/media";
 import useBadgeStore from "../store/badgeStore";
@@ -76,6 +77,7 @@ function timeAgo(value) {
 }
 
 export default function Notifications() {
+  const { t } = useTranslation();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -167,7 +169,7 @@ export default function Notifications() {
               Inbox
             </span>
             <h1 className="display-font mt-2 text-2xl font-extrabold tracking-wide">
-              Notifications
+              {t("notifications.title")}
             </h1>
             <p className="text-sm text-zinc-400">
               {unreadCount > 0
@@ -186,7 +188,7 @@ export default function Notifications() {
               disabled={unreadCount === 0}
               className="btn-primary text-xs disabled:opacity-40"
             >
-              Mark all read
+              {t("notifications.markAllRead")}
             </button>
           </div>
         </div>
@@ -258,7 +260,9 @@ export default function Notifications() {
               <IconBell className="h-5 w-5 text-zinc-400" />
             </div>
             <p className="text-sm text-zinc-300">
-              {filter === "unread" ? "Nothing new." : "No notifications yet."}
+              {filter === "unread"
+                ? "Nothing new."
+                : t("notifications.noNotifications")}
             </p>
             <p className="mt-1 text-xs text-zinc-500">
               We&rsquo;ll let you know when something happens.

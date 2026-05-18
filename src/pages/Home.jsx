@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import {
@@ -47,6 +48,7 @@ function StatTile({ label, value, accent = "from-violet-600 to-cyan-500", icon }
 }
 
 export default function Home() {
+  const { t } = useTranslation();
   const cachedUser = getUser();
   const [me, setMe] = useState(cachedUser);
   const [profile, setProfile] = useState(null);
@@ -122,7 +124,7 @@ export default function Home() {
               Welcome back
             </span>
             <h1 className="display-font mt-3 text-3xl font-extrabold leading-tight tracking-wide md:text-4xl">
-              GG, <span className="text-gradient">{displayName}</span>
+              {t("home.welcome")}, <span className="text-gradient">{displayName}</span>
             </h1>
             <p className="mt-1 max-w-md text-sm text-zinc-400">
               {loading
@@ -136,35 +138,35 @@ export default function Home() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Link to="/lfg" className="btn-primary text-xs">
                 <IconCrosshair className="h-3.5 w-3.5" />
-                Queue up
+                {t("home.queueUp")}
               </Link>
               <Link to="/friends" className="btn-ghost text-xs">
                 <IconUsers className="h-3.5 w-3.5" />
-                Manage friends
+                {t("home.manageFriends")}
               </Link>
               <button type="button" onClick={load} className="btn-ghost text-xs">
                 <IconRefresh
                   className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
                 />
-                Refresh
+                {t("home.refresh")}
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3 md:w-[360px]">
             <StatTile
-              label="Friends"
+              label={t("home.friends")}
               value={loading ? "…" : friends.length}
               icon={<IconUsers className="h-4 w-4" />}
             />
             <StatTile
-              label="Pending"
+              label={t("home.pending")}
               value={loading ? "…" : pending.length}
               accent="from-amber-400 to-rose-500"
               icon={<IconBell className="h-4 w-4" />}
             />
             <StatTile
-              label="Unread"
+              label={t("home.unread")}
               value={loading ? "…" : unread}
               accent="from-fuchsia-500 to-cyan-400"
               icon={<IconSparkle className="h-4 w-4" />}
@@ -186,14 +188,14 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <IconBell className="h-4 w-4 text-cyan-300" />
               <h2 className="display-font text-sm font-bold uppercase tracking-[0.14em]">
-                Notifications
+                {t("home.notifications")}
               </h2>
             </div>
             <Link
               to="/notifications"
               className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-300 hover:text-cyan-200"
             >
-              View all
+              {t("home.viewAll")}
             </Link>
           </div>
 
@@ -209,7 +211,7 @@ export default function Home() {
               </div>
             ) : notifications.length === 0 ? (
               <p className="px-2 py-6 text-center text-xs text-zinc-500">
-                You&rsquo;re all caught up.
+                {t("home.caughtUp")}
               </p>
             ) : (
               <ul className="divide-y divide-white/5">
@@ -247,7 +249,7 @@ export default function Home() {
             <div className="flex items-center gap-2">
               <IconUsers className="h-4 w-4 text-cyan-300" />
               <h2 className="display-font text-sm font-bold uppercase tracking-[0.14em]">
-                Friend requests
+                {t("home.friendRequests")}
               </h2>
             </div>
             <Link
@@ -269,7 +271,7 @@ export default function Home() {
               </div>
             ) : pending.length === 0 ? (
               <p className="px-2 py-6 text-center text-xs text-zinc-500">
-                No pending requests.
+                {t("home.noPending")}
               </p>
             ) : (
               <ul className="space-y-1">
@@ -334,7 +336,7 @@ export default function Home() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to="/profile" className="btn-ghost text-xs">
             <IconUsers className="h-3.5 w-3.5" />
-            Edit profile
+            {t("profile.editProfile")}
           </Link>
           <Link to="/chat" className="btn-ghost text-xs">
             <IconChat className="h-3.5 w-3.5" />

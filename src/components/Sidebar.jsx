@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { getCachedAvatar, getUser, hasRole } from "../utils/auth";
 import useBadgeStore from "../store/badgeStore";
 import Avatar from "./Avatar";
@@ -23,46 +24,46 @@ const SECTIONS = [
   {
     label: "Play",
     items: [
-      { name: "Discover", path: "/discover", icon: IconSparkle, badge: "NEW" },
-      { name: "Home", path: "/", icon: IconHome },
-      { name: "Tournaments", path: "/tournaments", icon: IconTrophy, badge: "NEW" },
-      { name: "Looking for Group", path: "/lfg", icon: IconCrosshair },
-      { name: "Map Maroc", path: "/map", icon: IconMap },
+      { labelKey: "nav.discover", path: "/discover", icon: IconSparkle, badge: "NEW" },
+      { labelKey: "nav.home", path: "/", icon: IconHome },
+      { labelKey: "nav.tournaments", path: "/tournaments", icon: IconTrophy, badge: "NEW" },
+      { labelKey: "nav.lfg", path: "/lfg", icon: IconCrosshair },
+      { labelKey: "nav.map", path: "/map", icon: IconMap },
     ],
   },
   {
     label: "Social",
     items: [
       {
-        name: "Friends",
+        labelKey: "nav.friends",
         path: "/friends",
         icon: IconUsers,
         countKey: "pendingFriendRequests",
         tone: "violet",
       },
       {
-        name: "Chat",
+        labelKey: "nav.chat",
         path: "/chat",
         icon: IconChat,
         countKey: "unreadMessages",
         tone: "rose",
       },
       {
-        name: "Notifications",
+        labelKey: "nav.notifications",
         path: "/notifications",
         icon: IconBell,
         countKey: "unreadNotifications",
         tone: "rose",
       },
-      { name: "Reels", path: "/reels", icon: IconReel },
-      { name: "Streamers", path: "/streamer", icon: IconStream },
+      { labelKey: "nav.reels", path: "/reels", icon: IconReel },
+      { labelKey: "nav.streamers", path: "/streamer", icon: IconStream },
     ],
   },
   {
     label: "You",
     items: [
-      { name: "Profile", path: "/profile", icon: IconUser },
-      { name: "Stats", path: "/stats", icon: IconChart },
+      { labelKey: "nav.profile", path: "/profile", icon: IconUser },
+      { labelKey: "nav.stats", path: "/stats", icon: IconChart },
     ],
   },
 ];
@@ -87,6 +88,7 @@ function CountBadge({ count, tone }) {
 }
 
 export default function Sidebar() {
+  const { t } = useTranslation();
   const user = getUser();
   const showAdmin = hasRole("admin", "moderator");
   const [avatarUrl, setAvatarUrl] = useState(() => getCachedAvatar());
@@ -147,7 +149,7 @@ export default function Sidebar() {
                       >
                         <link.icon className="h-4 w-4" />
                       </span>
-                      <span className="flex-1 truncate">{link.name}</span>
+                      <span className="flex-1 truncate">{t(link.labelKey)}</span>
                       {link.countKey && (
                         <CountBadge
                           count={counts[link.countKey]}
@@ -183,7 +185,7 @@ export default function Sidebar() {
               <span className="grid h-7 w-7 place-items-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300">
                 <IconShield className="h-4 w-4" />
               </span>
-              <span className="flex-1 truncate">Admin Console</span>
+              <span className="flex-1 truncate">{t("nav.admin")}</span>
             </NavLink>
           </div>
         )}

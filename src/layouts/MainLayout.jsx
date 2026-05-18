@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
@@ -77,6 +78,7 @@ function NotificationRow({ notification }) {
 }
 
 export default function MainLayout() {
+  const { t } = useTranslation();
   const me = getUser();
   const [friends, setFriends] = useState([]);
   const [pending, setPending] = useState([]);
@@ -128,19 +130,19 @@ export default function MainLayout() {
             <div className="sticky top-[88px] space-y-4">
               <RailCard
                 icon={<IconUsers className="h-3.5 w-3.5" />}
-                title="Your squad"
+                title={t("home.squad")}
                 action={
                   <Link
                     to="/friends"
                     className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-300 hover:text-cyan-200"
                   >
-                    Manage
+                    {t("home.manage")}
                   </Link>
                 }
               >
                 {friends.length === 0 ? (
                   <p className="px-2 py-2 text-xs text-zinc-500">
-                    No friends yet.{" "}
+                    {t("friends.noFriends")}{" "}
                     <Link
                       to="/friends"
                       className="text-cyan-300 hover:text-cyan-200"
@@ -179,19 +181,19 @@ export default function MainLayout() {
 
               <RailCard
                 icon={<IconBell className="h-3.5 w-3.5" />}
-                title="Inbox"
+                title={t("home.inbox")}
                 action={
                   <Link
                     to="/notifications"
                     className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-300 hover:text-cyan-200"
                   >
-                    View all
+                    {t("home.viewAll")}
                   </Link>
                 }
               >
                 {notifications.length === 0 ? (
                   <p className="px-2 py-2 text-xs text-zinc-500">
-                    You&rsquo;re all caught up.
+                    {t("home.caughtUp")}
                   </p>
                 ) : (
                   <div className="space-y-1">

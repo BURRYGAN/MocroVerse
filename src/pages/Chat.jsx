@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import echo, {
   getConnectionState,
@@ -105,8 +106,16 @@ function groupMessagesByDay(messages) {
 }
 
 function StatusPill({ state }) {
+  const { t } = useTranslation();
   const info = CONNECTION_LABELS[state] || CONNECTION_LABELS.initialized;
   const pulsing = state === "connecting" || state === "unavailable";
+  // Online/offline have translation keys; transient states fall back to English.
+  const text =
+    state === "connected"
+      ? t("chat.online")
+      : state === "disconnected"
+      ? t("chat.offline")
+      : info.text;
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium">
       <span className="relative flex h-2 w-2">
@@ -115,7 +124,7 @@ function StatusPill({ state }) {
         )}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${info.tone}`} />
       </span>
-      <span className={info.muted}>{info.text}</span>
+      <span className={info.muted}>{text}</span>
     </span>
   );
 }
@@ -131,6 +140,7 @@ function PendingDots() {
 }
 
 export default function Chat() {
+  const { t } = useTranslation();
   // Auth is read from localStorage (token + cached user). The cached `user`
   // object can occasionally be missing even when a valid `token` exists
   // (e.g. opened in another browser, or `user` cleared independently).
@@ -704,7 +714,7 @@ export default function Chat() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search conversations"
+                placeholder={t("chat.searchConversations")}
                 className="w-full rounded-xl border border-white/10 bg-ink-900/60 py-2.5 pl-9 pr-3 text-sm outline-none transition placeholder:text-zinc-500 focus:border-cyan-500/40 focus:ring-2 focus:ring-cyan-500/10"
               />
             </div>
@@ -739,9 +749,11 @@ export default function Chat() {
                 <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
                   <IconChat className="h-5 w-5 text-zinc-500" />
                 </div>
-                <p className="text-sm text-zinc-300">No conversations</p>
+                <p className="text-sm text-zinc-300">
+                  {t("chat.noConversations")}
+                </p>
                 <p className="mt-1 text-xs text-zinc-500">
-                  Add friends to start chatting.
+                  {t("chat.addFriends")}
                 </p>
               </div>
             )}
@@ -870,7 +882,7 @@ export default function Chat() {
               ) : (
                 <div>
                   <h2 className="display-font text-base font-bold tracking-wide">
-                    Select a conversation
+                    {t("chat.selectConversation")}
                   </h2>
                   <p className="text-xs text-zinc-500">
                     Pick a contact from the list to start chatting.
