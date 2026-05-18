@@ -4,7 +4,7 @@ import api from "../services/api";
 import { getCachedAvatar, getUser, logoutUser } from "../utils/auth";
 import { useTheme } from "../hooks/useTheme";
 import useBadgeStore from "../store/badgeStore";
-import logo from "../assets/logo.png";
+import logo from "../assets/mocroverse_icon.svg";
 import Avatar from "./Avatar";
 import {
   IconBell,
@@ -74,17 +74,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
       <div className="flex h-16 w-full items-center justify-between gap-4 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-3">
-          <div className="relative h-10 w-10 shrink-0">
-            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-30 blur-md" />
-            <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
-              <img
-                src={logo}
-                alt=""
-                className="h-7 w-7 drop-shadow"
-                decoding="async"
-              />
-            </div>
-          </div>
+          <img src={logo} alt="MocroVerse" className="h-14 w-14" />
           <div className="hidden sm:block">
             <h1 className="display-font text-lg font-extrabold tracking-wider">
               MOCRO<span className="text-gradient">VERSE</span>
