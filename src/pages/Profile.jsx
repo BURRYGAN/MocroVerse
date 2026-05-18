@@ -4,6 +4,7 @@ import api from "../services/api";
 import { getUser, setCachedAvatar } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
 import Avatar from "../components/Avatar";
+import FollowListModal from "../components/FollowListModal";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { toast } from "../utils/toast";
 import {
@@ -60,6 +61,15 @@ export default function Profile() {
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [form, setForm] = useState(EMPTY_PROFILE);
 
+  // Social counts live in their own state so saving the profile form (which
+  // returns a profile without counts) doesn't blank the stats row.
+  const [counts, setCounts] = useState({
+    followers: 0,
+    following: 0,
+    friends: 0,
+  });
+  const [modal, setModal] = useState(null); // "followers" | "following" | null
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -85,6 +95,11 @@ export default function Profile() {
       const next = { ...EMPTY_PROFILE, ...(p || {}) };
       setProfile(next);
       setForm(next);
+      setCounts({
+        followers: p?.followers_count ?? 0,
+        following: p?.following_count ?? 0,
+        friends: p?.friends_count ?? 0,
+      });
       const url = avatarFromProfile(p);
       setAvatarUrl(url);
       setCachedAvatar(url);
@@ -286,6 +301,42 @@ export default function Profile() {
                 {profile.bio}
               </p>
             )}
+
+            {/* Social stats */}
+            <div className="mt-4 flex gap-6">
+              <button
+                type="button"
+                onClick={() => setModal("followers")}
+                className="text-center transition hover:opacity-80"
+              >
+                <div className="text-xl font-black text-white">
+                  {counts.followers}
+                </div>
+                <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                  Followers
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal("following")}
+                className="text-center transition hover:opacity-80"
+              >
+                <div className="text-xl font-black text-white">
+                  {counts.following}
+                </div>
+                <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                  Following
+                </div>
+              </button>
+              <div className="text-center">
+                <div className="text-xl font-black text-white">
+                  {counts.friends}
+                </div>
+                <div className="text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                  Friends
+                </div>
+              </div>
+            </div>
           </div>
 
           <button
@@ -456,6 +507,14 @@ export default function Profile() {
           <LanguageSwitcher />
         </div>
       </section>
+
+      {modal && me?.id && (
+        <FollowListModal
+          userId={me.id}
+          mode={modal}
+          onClose={() => setModal(null)}
+        />
+      )}
     </div>
   );
 }

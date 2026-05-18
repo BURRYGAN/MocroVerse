@@ -20,6 +20,7 @@ const Streamer = lazy(() => import("../pages/Streamer"));
 const MapPage = lazy(() => import("../pages/MapPage"));
 const Stats = lazy(() => import("../pages/Stats"));
 const Admin = lazy(() => import("../pages/Admin"));
+const UserProfile = lazy(() => import("../pages/UserProfile"));
 
 function RouteFallback() {
   return (
@@ -93,6 +94,14 @@ export default function AppRouter() {
           element={
             <Suspense fallback={<RouteFallback />}>
               <Profile />
+            </Suspense>
+          }
+        />
+        <Route
+          path="users/:id"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <UserProfile />
             </Suspense>
           }
         />

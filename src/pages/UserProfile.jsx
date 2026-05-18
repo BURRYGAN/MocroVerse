@@ -38,7 +38,6 @@ function StatButton({ label, value, onClick }) {
 
 export default function UserProfile() {
   const { id } = useParams();
-  const me = getUser();
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

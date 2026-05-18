@@ -98,6 +98,8 @@ function ReelCard({
   onOpenMenu,
   onEnded,
   currentUserId,
+  isFollowingAuthor,
+  onFollowUser,
 }) {
   const videoRef = useRef(null);
   const [paused, setPaused] = useState(false);
@@ -279,12 +281,17 @@ function ReelCard({
                 </p>
               )}
             </div>
-            {!isMine && (
+            {!isMine && reel.user_id && (
               <button
                 type="button"
-                className="ml-2 rounded-full border border-white/30 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur transition hover:bg-white/20"
+                onClick={() => onFollowUser?.(Number(reel.user_id))}
+                className={`ml-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur transition ${
+                  isFollowingAuthor
+                    ? "border-white/15 bg-white/[0.06] text-zinc-300"
+                    : "border-white/30 bg-white/10 text-white hover:bg-white/20"
+                }`}
               >
-                Follow
+                {isFollowingAuthor ? "Following ✓" : "Follow"}
               </button>
             )}
           </div>
@@ -1141,6 +1148,7 @@ export default function Reels() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [followingIds, setFollowingIds] = useState([]);
 
   const [commentsReel, setCommentsReel] = useState(null);
   const [menuState, setMenuState] = useState(null); // { reel, videoEl } | null
@@ -1310,6 +1318,20 @@ export default function Reels() {
         prev.map((r) => (r.id === reel.id ? { ...r, ...reel } : r))
       );
       toast.error("Could not save reel.");
+    }
+  }, []);
+
+  const onFollowUser = useCallback(async (userId) => {
+    if (!userId) return;
+    try {
+      const res = await api.post(`/api/users/${userId}/follow`);
+      setFollowingIds((prev) =>
+        res.data?.following
+          ? [...new Set([...prev, userId])]
+          : prev.filter((id) => id !== userId)
+      );
+    } catch {
+      toast.error("Could not update follow.");
     }
   }, []);
 
@@ -1564,6 +1586,10 @@ export default function Reels() {
                   onOpenMenu={onOpenMenu}
                   onEnded={onReelEnded}
                   currentUserId={me?.id}
+                  isFollowingAuthor={followingIds.includes(
+                    Number(reel.user_id)
+                  )}
+                  onFollowUser={onFollowUser}
                 />
               </div>
             ))}
