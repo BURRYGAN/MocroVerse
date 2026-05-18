@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import echo, {
   getConnectionState,
@@ -15,7 +16,9 @@ import { getCachedAvatar, getToken, getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
 import { report } from "../utils/report";
 import useBadgeStore from "../store/badgeStore";
+import EmojiPicker from "emoji-picker-react";
 import Avatar from "../components/Avatar";
+import GifPicker from "../components/GifPicker";
 import {
   IconBolt,
   IconChat,
@@ -179,6 +182,8 @@ export default function Chat() {
   const [friendsError, setFriendsError] = useState("");
   const [search, setSearch] = useState("");
   const [sidebarOpenMobile, setSidebarOpenMobile] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [showGif, setShowGif] = useState(false);
 
   const [activePeerId, setActivePeerId] = useState(() => {
     if (!ACTIVE_KEY) return null;
@@ -245,6 +250,38 @@ export default function Chat() {
     const off = onConnectionState((state) => setConnState(state));
     return off;
   }, []);
+
+  // Close the emoji / GIF pickers when clicking anywhere outside them.
+  useEffect(() => {
+    const onDown = (e) => {
+      if (
+        !e.target.closest(".emoji-picker-wrapper") &&
+        !e.target.closest(".gif-picker-wrapper")
+      ) {
+        setShowEmoji(false);
+        setShowGif(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  // Open a specific conversation when arrived at via /chat?peer=<id>
+  // (e.g. clicking a squad member). Consumed once, then the param is cleared.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const peer = searchParams.get("peer");
+    if (!peer) return undefined;
+    const id = Number(peer);
+    const timer = setTimeout(() => {
+      if (id) {
+        setActivePeerId(id);
+        setSidebarOpenMobile(false);
+      }
+      setSearchParams({}, { replace: true });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [searchParams, setSearchParams]);
 
   const loadFriends = useCallback(async () => {
     if (!currentUserId) return;
@@ -426,7 +463,7 @@ export default function Chat() {
   }, [messageText]);
 
   const doSend = useCallback(
-    async (content) => {
+    async (content, type = "text") => {
       const peer = activePeerRef.current;
       if (!peer) return;
       const trimmed = content.trim();
@@ -438,6 +475,7 @@ export default function Chat() {
         sender_id: currentUserId,
         receiver_id: peer,
         content: trimmed,
+        type,
         created_at: new Date().toISOString(),
         _status: "pending",
       };
@@ -449,6 +487,7 @@ export default function Chat() {
         const res = await api.post("/api/messages", {
           receiver_id: Number(peer),
           content: trimmed,
+          type,
         });
         const real = res.data?.data;
         setMessages((prev) =>
@@ -458,7 +497,8 @@ export default function Chat() {
           setConvoMeta((prevMeta) => ({
             ...prevMeta,
             [peer]: {
-              lastMessage: real.content || "",
+              lastMessage:
+                real.type === "gif" ? "🎬 GIF" : real.content || "",
               lastAt: real.created_at,
               unread: 0,
             },
@@ -491,7 +531,12 @@ export default function Chat() {
 
   const retrySend = (failedMsg) => {
     setMessages((prev) => prev.filter((m) => m.id !== failedMsg.id));
-    doSend(failedMsg.content);
+    doSend(failedMsg.content, failedMsg.type || "text");
+  };
+
+  const handleGifSelect = (url) => {
+    setShowGif(false);
+    doSend(url, "gif");
   };
 
   const sortedFilteredFriends = useMemo(() => {
@@ -920,6 +965,7 @@ export default function Chat() {
                       next && Number(next.sender_id) === Number(msg.sender_id);
                     const isPending = msg._status === "pending";
                     const isError = msg._status === "error";
+                    const isGif = msg.type === "gif";
                     return (
                       <div
                         key={msg.id ?? `tmp-${idx}`}
@@ -933,7 +979,11 @@ export default function Chat() {
                           }`}
                         >
                           <div
-                            className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm transition ${
+                            className={`rounded-2xl shadow-sm transition ${
+                              isGif
+                                ? "overflow-hidden p-1"
+                                : "whitespace-pre-wrap break-words px-4 py-2.5 text-sm leading-relaxed"
+                            } ${
                               isMine
                                 ? isError
                                   ? "border border-rose-500/40 bg-rose-500/10 text-rose-100"
@@ -957,7 +1007,23 @@ export default function Chat() {
                                 : ""
                             }`}
                           >
-                            {msg.content}
+                            {isGif ? (
+                              <img
+                                src={msg.content}
+                                alt="GIF"
+                                loading="lazy"
+                                onClick={() =>
+                                  window.open(
+                                    msg.content,
+                                    "_blank",
+                                    "noopener"
+                                  )
+                                }
+                                className="max-h-[220px] max-w-[240px] cursor-pointer rounded-lg"
+                              />
+                            ) : (
+                              msg.content
+                            )}
                           </div>
                           <div className="mt-1 flex items-center gap-2 px-1 text-[10px] text-zinc-500">
                             <span className="opacity-0 transition group-hover/message:opacity-100">
@@ -1011,6 +1077,56 @@ export default function Chat() {
             className="border-t border-white/5 bg-ink-950/40 px-4 py-3"
           >
             <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-ink-900/60 px-3 py-2 transition focus-within:border-cyan-500/50 focus-within:ring-2 focus-within:ring-cyan-500/10">
+              <div className="emoji-picker-wrapper relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEmoji((v) => !v);
+                    setShowGif(false);
+                  }}
+                  disabled={!activePeerId}
+                  className="grid h-9 w-9 place-items-center rounded-lg text-lg transition hover:bg-white/[0.06] disabled:opacity-40"
+                  title="Emoji"
+                >
+                  😊
+                </button>
+                {showEmoji && (
+                  <div className="absolute bottom-12 left-0 z-50">
+                    <EmojiPicker
+                      onEmojiClick={(emojiData) =>
+                        setMessageText((prev) =>
+                          (prev + emojiData.emoji).slice(0, MAX_MESSAGE_LEN)
+                        )
+                      }
+                      theme="dark"
+                      width={300}
+                      height={380}
+                      searchPlaceholder="Search emoji…"
+                      previewConfig={{ showPreview: false }}
+                      skinTonesDisabled
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="gif-picker-wrapper relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGif((v) => !v);
+                    setShowEmoji(false);
+                  }}
+                  disabled={!activePeerId}
+                  className="grid h-9 w-9 place-items-center rounded-lg text-[11px] font-bold text-zinc-400 transition hover:bg-white/[0.06] hover:text-purple-300 disabled:opacity-40"
+                  title="GIF"
+                >
+                  GIF
+                </button>
+                {showGif && (
+                  <div className="absolute bottom-12 left-0 z-50">
+                    <GifPicker onSelect={handleGifSelect} />
+                  </div>
+                )}
+              </div>
               <textarea
                 ref={composerRef}
                 rows={1}

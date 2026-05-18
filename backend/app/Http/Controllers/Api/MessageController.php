@@ -15,14 +15,16 @@ class MessageController extends Controller
         $request->validate([
             'receiver_id' => 'required|exists:users,id',
             'content' => 'nullable|string',
-            'media_url' => 'nullable|string'
+            'media_url' => 'nullable|string',
+            'type' => 'nullable|string|in:text,gif'
         ]);
 
         $message = Message::create([
             'sender_id' => $request->user()->id,
             'receiver_id' => $request->receiver_id,
             'content' => $request->content,
-            'media_url' => $request->media_url
+            'media_url' => $request->media_url,
+            'type' => $request->input('type', 'text')
         ]);
 
         $message->load(['sender:id,name,role', 'sender.profile', 'receiver:id,name,role', 'receiver.profile']);

@@ -42,7 +42,7 @@ function FriendRow({ row, selfId }) {
   const name = peer?.name || `User #${peerId}`;
   return (
     <Link
-      to="/chat"
+      to={`/chat?peer=${peerId}`}
       className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/[0.04]"
     >
       <Avatar src={avatarFromProfile(peer?.profile)} name={name} size="md" />

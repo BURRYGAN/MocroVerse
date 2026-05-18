@@ -39,6 +39,7 @@ class MessageSent implements ShouldBroadcast
         return [
             'id' => $m->id,
             'content' => $m->content,
+            'type' => $m->type,
             'sender_id' => $m->sender_id,
             'receiver_id' => $m->receiver_id,
             'created_at' => $m->created_at,

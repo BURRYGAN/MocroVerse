@@ -12,6 +12,7 @@ class Message extends Model
         'receiver_id',
         'content',
         'media_url',
+        'type',
         'seen'
     ];
 
