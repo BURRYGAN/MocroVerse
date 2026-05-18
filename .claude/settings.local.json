@@ -35,7 +35,26 @@
       "Bash(git commit -m ' *)",
       "Bash(php -r ' *)",
       "Bash(npm run *)",
-      "Bash(php -l app/Http/Controllers/Api/MocroBotController.php)"
+      "Bash(php -l app/Http/Controllers/Api/MocroBotController.php)",
+      "Bash(mkdir -p public/models)",
+      "Bash(cp \"C:/Users/user/Downloads/Explorer Jupiter-C Rocket.glb\" public/models/rocket.glb)",
+      "Bash(file public/models/rocket.glb)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(mv public/models/spaceship.opt.glb public/models/spaceship.glb)",
+      "Bash(rm compress-spaceship.mjs)",
+      "Bash(npm uninstall *)",
+      "Bash(git rm *)",
+      "Bash(php -l app/Http/Controllers/Api/MessageController.php)",
+      "Bash(php -l app/Http/Controllers/Api/FollowController.php)",
+      "Bash(php -l app/Http/Controllers/Api/MuteController.php)",
+      "Bash(php -l app/Models/User.php)",
+      "Bash(echo \"exit=$?\")",
+      "PowerShell(Get-Process *)",
+      "Bash(git commit -m 'feat: multilanguage support with 5 languages and RTL for Arabic *)",
+      "Bash(git -C /c/laragon/www/MocroVerse status --short)",
+      "Bash(git -C /c/laragon/www/MocroVerse check-ignore backend/.env)",
+      "Bash(git -C /c/laragon/www/MocroVerse diff --stat)",
+      "Bash(git -C /c/laragon/www/MocroVerse diff backend/routes/api.php)"
     ]
   }
 }

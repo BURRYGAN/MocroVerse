@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FollowController;
 use App\Http\Controllers\Api\FriendController;
 use App\Http\Controllers\Api\LfgController;
+use App\Http\Controllers\Api\MuteController;
 use App\Http\Controllers\Api\MapController;
 use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\MocroBotController;
@@ -52,6 +54,14 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
     Route::post('/password', [AuthController::class, 'changePassword']);
     Route::get('/profile', [ProfileController::class, 'getProfile']);
     Route::post('/profile', [ProfileController::class, 'updateProfile']);
+
+    // Follow / mute system
+    Route::get('/users/{userId}/profile', [ProfileController::class, 'showUser']);
+    Route::post('/users/{userId}/follow', [FollowController::class, 'follow']);
+    Route::get('/users/{userId}/followers', [FollowController::class, 'followers']);
+    Route::get('/users/{userId}/following', [FollowController::class, 'following']);
+    Route::post('/users/{userId}/mute', [MuteController::class, 'toggle']);
+    Route::get('/users/{userId}/mute', [MuteController::class, 'isMuted']);
 
     // Social graph
     Route::post('/friends/request', [FriendController::class, 'sendRequest']);

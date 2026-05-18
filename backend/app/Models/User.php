@@ -40,4 +40,41 @@ class User extends Authenticatable
     {
         return $this->hasOne(Profile::class);
     }
+
+    /** Follow rows where this user is the one being followed. */
+    public function followers()
+    {
+        return $this->hasMany(Follow::class, 'following_id');
+    }
+
+    /** Follow rows where this user is the follower. */
+    public function following()
+    {
+        return $this->hasMany(Follow::class, 'follower_id');
+    }
+
+    public function followersCount(): int
+    {
+        return $this->followers()->count();
+    }
+
+    public function followingCount(): int
+    {
+        return $this->following()->count();
+    }
+
+    public function isFollowedBy($userId): bool
+    {
+        return $this->followers()->where('follower_id', $userId)->exists();
+    }
+
+    public function mutedUsers()
+    {
+        return $this->hasMany(MutedUser::class, 'user_id');
+    }
+
+    public function isMuted($userId): bool
+    {
+        return $this->mutedUsers()->where('muted_user_id', $userId)->exists();
+    }
 }
