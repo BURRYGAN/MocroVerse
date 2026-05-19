@@ -54,7 +54,12 @@
       "Bash(git -C /c/laragon/www/MocroVerse status --short)",
       "Bash(git -C /c/laragon/www/MocroVerse check-ignore backend/.env)",
       "Bash(git -C /c/laragon/www/MocroVerse diff --stat)",
-      "Bash(git -C /c/laragon/www/MocroVerse diff backend/routes/api.php)"
+      "Bash(git -C /c/laragon/www/MocroVerse diff backend/routes/api.php)",
+      "Read(//c/c/laragon/www/MocroVerse/backend/database/migrations/**)",
+      "Bash(cmd //c dir public)",
+      "Bash(curl -s -D - -o /dev/null --max-time 10 http://localhost:8000/storage/reels/2/5vn2wa2ej4OLorTVI2oiTrXCZGuqoE3kKGo6Mrjc.mp4)",
+      "Read(//c/c/laragon/www/MocroVerse/backend/app/**)",
+      "Read(//c/c/laragon/www/MocroVerse/backend/app/Http/Controllers/**)"
     ]
   }
 }
