@@ -11,6 +11,7 @@ class Profile extends Model
         'user_id',
         'pseudo',
         'avatar',
+        'banner',
         'bio',
         'city',
         'games',
@@ -19,7 +20,7 @@ class Profile extends Model
         'level'
     ];
 
-    protected $appends = ['avatar_url'];
+    protected $appends = ['avatar_url', 'banner_url'];
 
     public function user()
     {
@@ -28,11 +29,20 @@ class Profile extends Model
 
     public function getAvatarUrlAttribute(): ?string
     {
-        $path = $this->avatar;
+        return $this->resolveMediaUrl($this->avatar);
+    }
+
+    public function getBannerUrlAttribute(): ?string
+    {
+        return $this->resolveMediaUrl($this->banner);
+    }
+
+    /** Turn a stored path into a public URL; pass external URLs through as-is. */
+    private function resolveMediaUrl(?string $path): ?string
+    {
         if (! $path) {
             return null;
         }
-        // External URL — return as-is.
         if (preg_match('/^https?:\/\//i', $path)) {
             return $path;
         }

@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Friend;
+use App\Models\LfgPost;
 use App\Models\MutedUser;
 use App\Models\Profile;
+use App\Models\Reel;
+use App\Models\Tournament;
 use App\Models\User;
 use App\Support\ImageCompressor;
 use Illuminate\Http\Request;
@@ -50,7 +53,45 @@ class ProfileController extends Controller
                 : MutedUser::where('user_id', $viewerId)
                     ->where('muted_user_id', $user->id)
                     ->exists(),
+            'friend_status' => $isSelf
+                ? null
+                : $this->friendStatus($viewerId, (int) $user->id),
+            'created_at' => $user->created_at,
         ]);
+    }
+
+    /** Reels authored by {userId} — for the profile Reels tab. */
+    public function userReels(Request $request, $userId)
+    {
+        $reels = Reel::where('user_id', $userId)
+            ->latest()
+            ->paginate(12);
+
+        return response()->json($reels);
+    }
+
+    /** LFG posts authored by {userId} — for the profile LFG tab. */
+    public function userLfg(Request $request, $userId)
+    {
+        $posts = LfgPost::where('user_id', $userId)
+            ->latest()
+            ->paginate(10);
+
+        return response()->json($posts);
+    }
+
+    /** Tournaments {userId} created or joined — for the profile Tournaments tab. */
+    public function userTournaments(Request $request, $userId)
+    {
+        $userId = (int) $userId;
+
+        $tournaments = Tournament::where('user_id', $userId)
+            ->orWhereHas('participants', fn ($q) => $q->where('user_id', $userId))
+            ->withCount('participants')
+            ->latest()
+            ->paginate(12);
+
+        return response()->json($tournaments);
     }
 
     private function friendsCount($userId): int
@@ -58,6 +99,18 @@ class ProfileController extends Controller
         return Friend::where(function ($q) use ($userId) {
             $q->where('sender_id', $userId)->orWhere('receiver_id', $userId);
         })->where('status', 'accepted')->count();
+    }
+
+    /** Relationship status between two users: pending|accepted|rejected|null. */
+    private function friendStatus(int $viewerId, int $targetId): ?string
+    {
+        $row = Friend::where(function ($q) use ($viewerId, $targetId) {
+            $q->where('sender_id', $viewerId)->where('receiver_id', $targetId);
+        })->orWhere(function ($q) use ($viewerId, $targetId) {
+            $q->where('sender_id', $targetId)->where('receiver_id', $viewerId);
+        })->first();
+
+        return $row?->status;
     }
 
     public function updateProfile(Request $request)
@@ -68,8 +121,9 @@ class ProfileController extends Controller
             'city' => 'nullable|string|max:60',
             'games' => 'nullable|string|max:255',
             'rank' => 'nullable|string|max:60',
-            // `avatar` may be a file upload or a plain URL string (backwards compat).
+            // `avatar` / `banner` may be a file upload or a plain URL string.
             'avatar' => 'nullable',
+            'banner' => 'nullable',
         ]);
 
         if ($request->hasFile('avatar')) {
@@ -79,6 +133,16 @@ class ProfileController extends Controller
         } elseif (filled($request->input('avatar'))) {
             $request->validate([
                 'avatar' => 'string|max:2048',
+            ]);
+        }
+
+        if ($request->hasFile('banner')) {
+            $request->validate([
+                'banner' => 'image|mimes:jpeg,jpg,png,webp|max:4096',
+            ]);
+        } elseif (filled($request->input('banner'))) {
+            $request->validate([
+                'banner' => 'string|max:2048',
             ]);
         }
 
@@ -102,6 +166,16 @@ class ProfileController extends Controller
             $payload['avatar'] = ImageCompressor::storeAvatar($request->file('avatar'));
         } elseif ($request->has('avatar')) {
             $payload['avatar'] = $request->input('avatar') ?: null;
+        }
+
+        if ($request->hasFile('banner')) {
+            // Delete previous local banner (if any) so we don't pile up files.
+            if ($profile->banner && ! preg_match('/^https?:\/\//i', $profile->banner)) {
+                Storage::disk('public')->delete($profile->banner);
+            }
+            $payload['banner'] = ImageCompressor::storeBanner($request->file('banner'));
+        } elseif ($request->has('banner')) {
+            $payload['banner'] = $request->input('banner') ?: null;
         }
 
         $profile->update($payload);

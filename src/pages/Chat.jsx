@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import echo, {
@@ -871,9 +871,12 @@ export default function Chat() {
                     ring
                   />
                   <div className="min-w-0">
-                    <h2 className="truncate display-font text-base font-bold tracking-wide">
+                    <Link
+                      to={`/users/${activePeerId}`}
+                      className="block truncate display-font text-base font-bold tracking-wide transition hover:text-violet-300"
+                    >
                       {activeFriendLabel}
-                    </h2>
+                    </Link>
                     <p className="truncate text-[11px] uppercase tracking-[0.14em] text-zinc-500">
                       Direct message &middot; ID #{activePeerId}
                     </p>

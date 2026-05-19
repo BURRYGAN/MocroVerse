@@ -63,6 +63,11 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
     Route::post('/users/{userId}/mute', [MuteController::class, 'toggle']);
     Route::get('/users/{userId}/mute', [MuteController::class, 'isMuted']);
 
+    // Public profile tabs
+    Route::get('/users/{userId}/reels', [ProfileController::class, 'userReels']);
+    Route::get('/users/{userId}/lfg', [ProfileController::class, 'userLfg']);
+    Route::get('/users/{userId}/tournaments', [ProfileController::class, 'userTournaments']);
+
     // Social graph
     Route::post('/friends/request', [FriendController::class, 'sendRequest']);
     Route::post('/friends/respond/{id}', [FriendController::class, 'respondRequest']);

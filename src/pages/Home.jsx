@@ -278,16 +278,18 @@ export default function Home() {
                 {pending.slice(0, 4).map((row) => {
                   const fromId = row.sender_id;
                   return (
-                    <li
-                      key={row.id}
-                      className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/[0.04]"
-                    >
-                      <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-[10px] font-bold text-white">
-                        {String(fromId).slice(0, 2)}
-                      </div>
-                      <p className="flex-1 truncate text-sm text-zinc-100">
-                        User #{fromId} wants to be friends
-                      </p>
+                    <li key={row.id}>
+                      <Link
+                        to={`/users/${fromId}`}
+                        className="flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/[0.04]"
+                      >
+                        <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-violet-600 to-cyan-500 text-[10px] font-bold text-white">
+                          {String(fromId).slice(0, 2)}
+                        </div>
+                        <p className="flex-1 truncate text-sm text-zinc-100">
+                          User #{fromId} wants to be friends
+                        </p>
+                      </Link>
                     </li>
                   );
                 })}

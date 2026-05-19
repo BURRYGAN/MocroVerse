@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import api from "../services/api";
 import { resolveMediaUrl } from "../utils/media";
 import useBadgeStore from "../store/badgeStore";
@@ -274,6 +275,31 @@ export default function Notifications() {
               const meta = metaFor(n.type);
               const busy = busyIds.has(n.id);
               const avatar = notificationAvatar(n);
+              const senderId = n?.data?.sender_id;
+              const badge = (
+                <>
+                  {avatar ? (
+                    <img
+                      src={avatar}
+                      alt=""
+                      className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/10"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span
+                      className={`grid h-10 w-10 place-items-center rounded-xl border ${meta.tone}`}
+                    >
+                      {meta.icon}
+                    </span>
+                  )}
+                  <span
+                    className={`absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-lg border ${meta.tone}`}
+                  >
+                    {meta.icon}
+                  </span>
+                </>
+              );
               return (
                 <li
                   key={n.id}
@@ -283,28 +309,17 @@ export default function Notifications() {
                       : "bg-gradient-to-r from-violet-600/10 to-transparent"
                   }`}
                 >
-                  <span className="relative mt-0.5 shrink-0">
-                    {avatar ? (
-                      <img
-                        src={avatar}
-                        alt=""
-                        className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/10"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span
-                        className={`grid h-10 w-10 place-items-center rounded-xl border ${meta.tone}`}
-                      >
-                        {meta.icon}
-                      </span>
-                    )}
-                    <span
-                      className={`absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-lg border ${meta.tone}`}
+                  {senderId ? (
+                    <Link
+                      to={`/users/${senderId}`}
+                      className="relative mt-0.5 shrink-0"
+                      title="View profile"
                     >
-                      {meta.icon}
-                    </span>
-                  </span>
+                      {badge}
+                    </Link>
+                  ) : (
+                    <span className="relative mt-0.5 shrink-0">{badge}</span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="section-heading">{meta.label}</span>

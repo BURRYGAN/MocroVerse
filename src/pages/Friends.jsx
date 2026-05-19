@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
@@ -306,7 +307,12 @@ export default function Friends() {
                       square
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">{peerName}</p>
+                      <Link
+                        to={`/users/${peerId}`}
+                        className="block truncate text-sm font-medium text-zinc-100 transition hover:text-violet-300"
+                      >
+                        {peerName}
+                      </Link>
                       <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">
                         ID #{peerId} &middot; {row.status}
                       </p>
@@ -376,7 +382,12 @@ export default function Friends() {
                     square
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{senderName}</p>
+                    <Link
+                      to={`/users/${fromId}`}
+                      className="block truncate text-sm font-medium text-zinc-100 transition hover:text-violet-300"
+                    >
+                      {senderName}
+                    </Link>
                     <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">
                       Wants to be friends &middot; ID #{fromId}
                     </p>

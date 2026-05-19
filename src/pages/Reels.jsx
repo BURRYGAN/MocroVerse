@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Link } from "react-router-dom";
 import api, { API_URL } from "../services/api";
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
@@ -272,9 +273,12 @@ function ReelCard({
               {initials(authorName)}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white drop-shadow">
+              <Link
+                to={`/users/${reel.user_id}`}
+                className="block truncate text-sm font-semibold text-white drop-shadow transition hover:text-violet-300"
+              >
                 @{authorName}
-              </p>
+              </Link>
               {author.role && (
                 <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-300">
                   {author.role}

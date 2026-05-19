@@ -26,6 +26,7 @@ const EMPTY_PROFILE = {
 };
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const MAX_BANNER_BYTES = 4 * 1024 * 1024;
 
 function Field({ label, name, value, onChange, placeholder, textarea }) {
   return (
@@ -80,7 +81,14 @@ export default function Profile() {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
+  const [bannerUrl, setBannerUrl] = useState("");
+  const [pendingBanner, setPendingBanner] = useState(null);
+  const [bannerPreview, setBannerPreview] = useState("");
+  const [bannerUploading, setBannerUploading] = useState(false);
+  const [bannerProgress, setBannerProgress] = useState(0);
+
   const fileInputRef = useRef(null);
+  const bannerInputRef = useRef(null);
 
   const loadAll = async () => {
     setLoading(true);
@@ -103,6 +111,7 @@ export default function Profile() {
       const url = avatarFromProfile(p);
       setAvatarUrl(url);
       setCachedAvatar(url);
+      setBannerUrl(p?.banner_url || "");
     } catch (err) {
       setError(err?.response?.data?.message || "Could not load your profile.");
     } finally {
@@ -184,6 +193,61 @@ export default function Profile() {
     }
   };
 
+  const pickBanner = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please pick an image file (JPG, PNG, or WebP).");
+      return;
+    }
+    if (file.size > MAX_BANNER_BYTES) {
+      toast.error("That image is too large (max 4 MB).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => setBannerPreview(e.target?.result || "");
+    reader.readAsDataURL(file);
+    setPendingBanner(file);
+  };
+
+  const cancelBanner = () => {
+    setPendingBanner(null);
+    setBannerPreview("");
+    setBannerProgress(0);
+  };
+
+  const uploadBanner = async () => {
+    if (!pendingBanner) return;
+    setBannerUploading(true);
+    setBannerProgress(0);
+    try {
+      const formData = new FormData();
+      formData.append("banner", pendingBanner);
+      const res = await api.post("/api/profile", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (e) => {
+          if (e.total) {
+            setBannerProgress(Math.round((e.loaded / e.total) * 100));
+          }
+        },
+      });
+      const updated = res.data?.profile || {};
+      const merged = { ...EMPTY_PROFILE, ...updated };
+      setProfile(merged);
+      setForm(merged);
+      setBannerUrl(updated.banner_url || "");
+      cancelBanner();
+      toast.success("Banner updated.");
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.banner?.[0] ||
+          "Could not upload banner."
+      );
+    } finally {
+      setBannerUploading(false);
+    }
+  };
+
   const onChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -214,6 +278,7 @@ export default function Profile() {
   const displayName = profile.pseudo || me?.name || "Player";
   const roleLabel = (me?.role || "player").toUpperCase();
   const shownAvatar = previewUrl || avatarUrl;
+  const shownBanner = bannerPreview || bannerUrl;
 
   return (
     <div className="w-full space-y-6">
@@ -222,6 +287,16 @@ export default function Profile() {
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-violet-600/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-cyan-500/20 blur-3xl" />
+        {shownBanner && (
+          <>
+            <img
+              src={shownBanner}
+              alt=""
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/70 to-ink-950/40" />
+          </>
+        )}
         <div className="relative flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:p-8">
           {/* Avatar zone */}
           <div className="relative">
@@ -339,17 +414,36 @@ export default function Profile() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={loadAll}
-            className="btn-ghost text-xs"
-            title="Refresh"
-          >
-            <IconRefresh
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={loadAll}
+              className="btn-ghost text-xs"
+              title="Refresh"
+            >
+              <IconRefresh
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => bannerInputRef.current?.click()}
+              disabled={bannerUploading}
+              className="btn-ghost text-xs disabled:opacity-50"
+              title="Change banner image"
+            >
+              <IconCamera className="h-4 w-4" />
+              Banner
+            </button>
+            <input
+              ref={bannerInputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => pickBanner(e.target.files?.[0])}
             />
-            Refresh
-          </button>
+          </div>
         </div>
 
         {/* Pending avatar bar */}
@@ -390,6 +484,53 @@ export default function Profile() {
               >
                 <IconCamera className="h-3.5 w-3.5" />
                 {uploading ? `Uploading ${uploadProgress}%` : "Upload"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Pending banner bar */}
+        {pendingBanner && (
+          <div className="relative border-t border-white/5 bg-ink-950/50 px-6 py-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <img
+                src={bannerPreview}
+                alt=""
+                className="h-12 w-24 rounded-lg object-cover ring-1 ring-white/10"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-white">
+                  {pendingBanner.name}
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  {(pendingBanner.size / 1024).toFixed(0)} KB &middot; new banner
+                </p>
+                {bannerUploading && (
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                    <div
+                      className="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-[width]"
+                      style={{ width: `${bannerProgress}%` }}
+                    />
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={cancelBanner}
+                disabled={bannerUploading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-white/25 hover:bg-white/[0.08] disabled:opacity-50"
+              >
+                <IconClose className="h-3.5 w-3.5" />
+                Discard
+              </button>
+              <button
+                type="button"
+                onClick={uploadBanner}
+                disabled={bannerUploading}
+                className="btn-primary text-xs"
+              >
+                <IconCamera className="h-3.5 w-3.5" />
+                {bannerUploading ? `Uploading ${bannerProgress}%` : "Upload"}
               </button>
             </div>
           </div>
