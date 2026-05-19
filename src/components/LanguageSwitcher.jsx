@@ -9,7 +9,7 @@ const languages = [
   { code: "de", label: "Deutsch", flag: "🇩🇪" },
 ];
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ compact = false }) {
   const { i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -44,15 +44,17 @@ export default function LanguageSwitcher() {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 px-4 py-2.5 rounded-xl
+        className={`flex items-center gap-2 rounded-xl
                    bg-gray-800/80 border border-purple-500/30
                    hover:border-purple-500/60 hover:bg-gray-700/80
-                   transition-all duration-200 text-sm font-medium text-white"
+                   transition-all duration-200 font-medium text-white ${
+                     compact ? "px-2 py-1.5 text-xs" : "px-4 py-2.5 text-sm"
+                   }`}
       >
-        <span className="text-lg">{current.flag}</span>
-        <span>{current.label}</span>
+        <span className={compact ? "text-sm" : "text-lg"}>{current.flag}</span>
+        <span>{compact ? current.code.toUpperCase() : current.label}</span>
         <svg
-          className={`w-4 h-4 text-gray-400 transition-transform ${
+          className={`${compact ? "h-3 w-3" : "h-4 w-4"} text-gray-400 transition-transform ${
             open ? "rotate-180" : ""
           }`}
           fill="none"

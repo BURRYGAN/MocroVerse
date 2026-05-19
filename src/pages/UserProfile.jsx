@@ -288,8 +288,8 @@ export default function UserProfile() {
                     disabled={followBusy}
                     className={`rounded-xl px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
                       following
-                        ? "border border-white/15 bg-white/[0.06] text-zinc-300 hover:border-rose-500/40 hover:text-rose-300"
-                        : "bg-gradient-to-r from-violet-600 to-cyan-500 text-white hover:opacity-90"
+                        ? "bg-gradient-to-b from-slate-200 to-slate-400 text-slate-900 hover:opacity-90"
+                        : "bg-rose-500 text-white hover:bg-rose-600"
                     }`}
                   >
                     {following ? "Following ✓" : "+ Follow"}

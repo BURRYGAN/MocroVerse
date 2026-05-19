@@ -6,6 +6,7 @@ import { useTheme } from "../hooks/useTheme";
 import useBadgeStore from "../store/badgeStore";
 import logo from "../assets/mocroverse_icon.svg";
 import Avatar from "./Avatar";
+import LanguageSwitcher from "./LanguageSwitcher";
 import {
   IconBell,
   IconLogout,
@@ -20,9 +21,18 @@ export default function Navbar() {
   const user = getUser();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [onlineCount, setOnlineCount] = useState(0);
   const [avatarUrl, setAvatarUrl] = useState(() => getCachedAvatar());
   const menuRef = useRef(null);
+  const createRef = useRef(null);
   const searchRef = useRef(null);
+
+  const quickCreateOptions = [
+    { icon: "🎬", label: "Upload Clip", path: "/reels?create=true" },
+    { icon: "🎯", label: "Create LFG Post", path: "/lfg?create=true" },
+    { icon: "🏆", label: "Create Tournament", path: "/tournaments?create=true" },
+  ];
 
   // Unread count is owned by the shared badge store (kept fresh by BadgePoller).
   const unread = useBadgeStore((s) => s.unreadNotifications);
@@ -48,9 +58,33 @@ export default function Navbar() {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setMenuOpen(false);
       }
+      if (createRef.current && !createRef.current.contains(e.target)) {
+        setCreateOpen(false);
+      }
     };
     document.addEventListener("mousedown", onDocClick);
     return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  // Poll the online-friends count every 60s for the navbar pill.
+  useEffect(() => {
+    let active = true;
+    const fetchCount = async () => {
+      try {
+        const res = await api.get("/api/friends/online-count", {
+          cache: false,
+        });
+        if (active) setOnlineCount(res.data?.online_count || 0);
+      } catch {
+        /* best-effort — keep the previous count */
+      }
+    };
+    fetchCount();
+    const interval = setInterval(fetchCount, 60000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, []);
 
   useEffect(() => {
@@ -99,6 +133,51 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LanguageSwitcher compact={true} />
+
+          {/* Quick create */}
+          <div className="relative" ref={createRef}>
+            <button
+              type="button"
+              onClick={() => setCreateOpen((v) => !v)}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-lg font-black text-white shadow-lg shadow-purple-500/30 transition-all duration-200 hover:scale-110 hover:opacity-90"
+              title="Quick create"
+              aria-label="Quick create"
+            >
+              +
+            </button>
+            {createOpen && (
+              <div className="absolute right-0 top-full z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-purple-500/30 bg-gray-900 shadow-2xl shadow-purple-500/10">
+                {quickCreateOptions.map((opt) => (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    onClick={() => {
+                      setCreateOpen(false);
+                      navigate(opt.path);
+                    }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-sm text-gray-300 transition-all hover:bg-purple-500/10 hover:text-white"
+                  >
+                    <span className="text-xl">{opt.icon}</span>
+                    <span className="font-medium">{opt.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Online friends indicator */}
+          <div className="flex cursor-default items-center gap-1.5 rounded-full border border-gray-700 bg-gray-800 px-3 py-1.5 transition-all hover:border-green-500/50">
+            <div className="relative flex items-center justify-center">
+              <div className="h-2 w-2 rounded-full bg-green-500" />
+              {onlineCount > 0 && (
+                <div className="absolute h-2 w-2 animate-ping rounded-full bg-green-500" />
+              )}
+            </div>
+            <span className="text-xs font-bold text-gray-300">{onlineCount}</span>
+            <span className="hidden text-xs text-gray-500 md:block">online</span>
+          </div>
+
           <button
             type="button"
             onClick={toggleTheme}

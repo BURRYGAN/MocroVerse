@@ -194,4 +194,34 @@ class FriendController extends Controller
             'message' => 'Friend removed',
         ]);
     }
+
+    /**
+     * Count of the authenticated user's accepted friends who have been
+     * active within the last 10 minutes (drives the navbar online pill).
+     */
+    public function onlineFriends(Request $request)
+    {
+        $userId = (int) $request->user()->id;
+
+        // Resolve the "other side" of every accepted friendship.
+        $friendIds = Friend::where('status', 'accepted')
+            ->where(function ($q) use ($userId) {
+                $q->where('sender_id', $userId)
+                  ->orWhere('receiver_id', $userId);
+            })
+            ->get(['sender_id', 'receiver_id'])
+            ->map(fn ($f) => (int) $f->sender_id === $userId
+                ? (int) $f->receiver_id
+                : (int) $f->sender_id)
+            ->unique()
+            ->values();
+
+        $onlineCount = $friendIds->isEmpty()
+            ? 0
+            : User::whereIn('id', $friendIds)
+                ->where('last_seen', '>=', now()->subMinutes(10))
+                ->count();
+
+        return response()->json(['online_count' => $onlineCount]);
+    }
 }

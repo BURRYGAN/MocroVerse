@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import api, { API_URL } from "../services/api";
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
@@ -289,10 +289,10 @@ function ReelCard({
               <button
                 type="button"
                 onClick={() => onFollowUser?.(Number(reel.user_id))}
-                className={`ml-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur transition ${
+                className={`ml-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur transition ${
                   isFollowingAuthor
-                    ? "border-white/15 bg-white/[0.06] text-zinc-300"
-                    : "border-white/30 bg-white/10 text-white hover:bg-white/20"
+                    ? "bg-gradient-to-b from-slate-200 to-slate-400 text-slate-900"
+                    : "bg-rose-500 text-white hover:bg-rose-600"
                 }`}
               >
                 {isFollowingAuthor ? "Following ✓" : "Follow"}
@@ -1141,6 +1141,7 @@ function UploadModal({ open, onClose, onUploaded }) {
 
 export default function Reels() {
   const me = getUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [reels, setReels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -1232,6 +1233,14 @@ export default function Reels() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Quick-create deep link: /reels?create=true opens the upload modal.
+  useEffect(() => {
+    if (searchParams.get("create") === "true") {
+      setUploadOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // IntersectionObserver on the bottom sentinel: load more when it scrolls in.
   useEffect(() => {

@@ -19,6 +19,7 @@ class User extends Authenticatable
         'role',
         'is_verified',
         'verification_token',
+        'last_seen',
     ];
 
     protected $hidden = [
@@ -33,6 +34,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_verified' => 'boolean',
+            'last_seen' => 'datetime',
         ];
     }
 

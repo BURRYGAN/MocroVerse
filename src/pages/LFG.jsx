@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { report } from "../utils/report";
@@ -689,6 +690,7 @@ function PostCard({ post, onDelete, busy, currentUserId }) {
 
 export default function LFG() {
   const me = getUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -719,6 +721,14 @@ export default function LFG() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Quick-create deep link: /lfg?create=true opens the create modal.
+  useEffect(() => {
+    if (searchParams.get("create") === "true") {
+      setCreateOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const onCreated = (post) => {
     if (!post) return;

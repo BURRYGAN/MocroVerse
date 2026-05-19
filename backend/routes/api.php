@@ -46,7 +46,11 @@ Route::get('/auth/verify/{token}', [AuthController::class, 'verify']);
 /*  cache.headers:30 only attaches Cache-Control on safe GETs (no-op on        */
 /*  POST/PUT/DELETE — see App\Http\Middleware\CacheResponseHeaders).           */
 /* -------------------------------------------------------------------------- */
-Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
+Route::middleware([
+    'auth:sanctum',
+    'cache.headers:30',
+    \App\Http\Middleware\UpdateLastSeen::class,
+])->group(function () {
 
     // Account
     Route::get('/me', [AuthController::class, 'me']);
@@ -74,6 +78,7 @@ Route::middleware(['auth:sanctum', 'cache.headers:30'])->group(function () {
     Route::get('/friends', [FriendController::class, 'listFriends']);
     Route::get('/friends/pending', [FriendController::class, 'pendingRequests']);
     Route::get('/friends/pending-count', [FriendController::class, 'pendingCount']);
+    Route::get('/friends/online-count', [FriendController::class, 'onlineFriends']);
     Route::delete('/friends/{id}', [FriendController::class, 'removeFriend']);
 
     // Chat

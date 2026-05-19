@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { toast } from "../utils/toast";
@@ -726,6 +727,7 @@ const TABS = [
 
 export default function Tournaments() {
   const me = getUser();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tournaments, setTournaments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -760,6 +762,14 @@ export default function Tournaments() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Quick-create deep link: /tournaments?create=true opens the create modal.
+  useEffect(() => {
+    if (searchParams.get("create") === "true") {
+      setCreateOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   const updateOne = (updated) => {
     if (!updated) return;
