@@ -336,23 +336,27 @@ body {
 /* -------------------------------------------------------------------------- */
 /*  Sidebar nav — flowing neon gradient on hover / active                     */
 /* -------------------------------------------------------------------------- */
+/* Two-keyframe animations driven with `alternate` so the motion eases
+   smoothly at every turn — no stutter at the loop seam or reversal point. */
 @keyframes flowGradient {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
 }
 
 @keyframes neonPulse {
-  0%   { box-shadow: 0 0 8px rgba(168, 85, 247, 0.4), 0 0 16px rgba(6, 182, 212, 0.2); }
-  50%  { box-shadow: 0 0 16px rgba(168, 85, 247, 0.7), 0 0 32px rgba(6, 182, 212, 0.4); }
-  100% { box-shadow: 0 0 8px rgba(168, 85, 247, 0.4), 0 0 16px rgba(6, 182, 212, 0.2); }
+  from { box-shadow: 0 0 8px rgba(168, 85, 247, 0.35), 0 0 16px rgba(6, 182, 212, 0.18); }
+  to   { box-shadow: 0 0 18px rgba(168, 85, 247, 0.7), 0 0 34px rgba(6, 182, 212, 0.42); }
 }
 
 .nav-item-flow {
   position: relative;
-  transition: all 0.3s ease;
+  /* Transparent base border so hover/active just fades the colour in —
+     avoids the 1px paint pop of a border appearing from nothing. */
+  border: 1px solid transparent;
   border-radius: 12px;
   overflow: hidden;
+  transition: background-color 0.3s ease, border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .nav-item-flow::before {
@@ -368,8 +372,9 @@ body {
   );
   background-size: 300% 300%;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
   border-radius: 12px;
+  will-change: background-position, opacity;
 }
 
 /* Keep the icon, label and badges above the flowing ::before gradient. */
@@ -380,24 +385,24 @@ body {
 
 .nav-item-flow:hover::before {
   opacity: 1;
-  animation: flowGradient 2s ease infinite;
+  animation: flowGradient 3s ease-in-out infinite alternate;
 }
 
 .nav-item-flow:hover {
-  animation: neonPulse 1.5s ease infinite;
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  background: rgba(168, 85, 247, 0.05);
+  animation: neonPulse 2.4s ease-in-out infinite alternate;
+  border-color: rgba(168, 85, 247, 0.3);
+  background-color: rgba(168, 85, 247, 0.05);
 }
 
 .nav-item-flow.active {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(6, 182, 212, 0.1));
-  border: 1px solid rgba(168, 85, 247, 0.4);
+  background-color: rgba(168, 85, 247, 0.12);
+  border-color: rgba(168, 85, 247, 0.4);
   box-shadow: 0 0 12px rgba(168, 85, 247, 0.3), inset 0 0 12px rgba(168, 85, 247, 0.05);
 }
 
 .nav-item-flow.active::before {
   opacity: 1;
-  animation: flowGradient 3s ease infinite;
+  animation: flowGradient 5s ease-in-out infinite alternate;
 }
 
 .nav-item-flow .nav-label {
