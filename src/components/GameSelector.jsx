@@ -28,7 +28,7 @@ export default function GameSelector({ value, onChange }) {
             key={game.id}
             type="button"
             onClick={() => onChange(game.name)}
-            className={`relative flex flex-col items-center justify-center
+            className={`group relative flex flex-col items-center justify-center
                        gap-2 p-3 rounded-xl border-2 transition-all duration-200
                        cursor-pointer hover:scale-105
                        ${value === game.name
@@ -36,29 +36,13 @@ export default function GameSelector({ value, onChange }) {
                          : 'border-gray-700 bg-gray-800/50 hover:border-purple-500/50 hover:bg-gray-700/50'
                        }`}
           >
-            {/* Logo or emoji fallback */}
-            {game.logo ? (
-              <img
-                src={game.logo}
-                alt={game.name}
-                className="w-12 h-12 object-contain"
-                onError={e => {
-                  e.target.onerror = null
-                  e.target.src = ''
-                  e.target.style.display = 'none'
-                  e.target.nextElementSibling.style.display = 'flex'
-                }}
-              />
-            ) : null}
-            {/* Fallback emoji */}
+            {/* Game emoji on a colored tile — no CDN dependency */}
             <div
-              className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
-              style={{
-                display: game.logo ? 'none' : 'flex',
-                backgroundColor: game.color + '33'
-              }}
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl
+                         transition-transform duration-200 group-hover:scale-110"
+              style={{ backgroundColor: game.bg, border: `1px solid ${game.color}40` }}
             >
-              🎮
+              {game.emoji}
             </div>
 
             {/* Game name */}
