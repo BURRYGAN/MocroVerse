@@ -257,8 +257,14 @@ body {
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold shadow-[0_0_25px_rgba(124,58,237,0.35)] transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 px-4 py-2.5 text-sm font-semibold transition-all duration-200 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50;
     color: #ffffff;
+    /* Neon glow — every primary button across the app picks this up. */
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.6), 0 0 24px rgba(168, 85, 247, 0.3);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(168, 85, 247, 0.4);
   }
 
   .btn-ghost {
@@ -304,4 +310,19 @@ body {
   .ring-brand {
     box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.35), 0 0 24px rgba(34, 211, 238, 0.15);
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Neon glow — reusable class for primary CTA buttons that don't use         */
+/*  .btn-primary (e.g. the gradient PrimaryCTA buttons). Kept unlayered so it  */
+/*  reliably wins over Tailwind shadow-* utilities.                           */
+/* -------------------------------------------------------------------------- */
+.btn-neon {
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.6), 0 0 24px rgba(168, 85, 247, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-neon:hover {
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(168, 85, 247, 0.4);
+  transform: translateY(-1px);
 }

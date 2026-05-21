@@ -294,7 +294,7 @@ function PrimaryCTA({ onClick, children }) {
     <button
       type="button"
       onClick={onClick}
-      className="group relative inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold uppercase tracking-[0.16em] text-white transition active:translate-y-px"
+      className="btn-neon group relative inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold uppercase tracking-[0.16em] text-white transition active:translate-y-px"
     >
       <span className="absolute inset-0 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500 opacity-90 transition group-hover:opacity-100" />
       <span className="absolute -inset-px rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-400 to-cyan-400 opacity-50 blur-md transition group-hover:opacity-80 group-hover:blur-lg" />

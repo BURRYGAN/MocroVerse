@@ -109,7 +109,7 @@ export default function Navbar() {
       <div className="flex h-16 w-full items-center justify-between gap-4 px-4 md:px-6">
         <Link to="/" className="flex items-center gap-3">
           <img src={logo} alt="MocroVerse" className="h-14 w-14" />
-          <div className="hidden sm:block">
+          <div className="hidden sm:flex flex-col justify-center">
             <h1 className="display-font text-lg font-extrabold tracking-wider">
               MOCRO<span className="text-gradient">VERSE</span>
             </h1>

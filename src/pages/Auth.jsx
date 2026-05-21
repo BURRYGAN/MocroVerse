@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import logo from "../assets/logo.png";
+import logo from "../assets/mocroverse_icon.svg";
 import api, { API_URL, setAuthToken } from "../services/api";
 import { refreshEchoAuth } from "../services/echo";
 import { passwordStrength } from "../utils/password";
@@ -173,12 +173,12 @@ export default function Auth() {
         {/* Hero / brand side */}
         <aside className="relative hidden flex-col justify-between px-12 py-12 lg:flex">
           <div className="flex items-center gap-3">
-            <div className="relative h-11 w-11 shrink-0">
-              <span className="absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-40 blur-md" />
-              <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
-                <img src={logo} alt="" className="h-7 w-7" decoding="async" />
-              </span>
-            </div>
+            <img
+              src={logo}
+              alt="MocroVerse"
+              className="h-14 w-14 shrink-0 object-contain"
+              decoding="async"
+            />
             <div>
               <h2 className="display-font text-base font-extrabold tracking-[0.22em]">
                 MOCRO<span className="text-gradient">VERSE</span>
@@ -221,12 +221,12 @@ export default function Auth() {
           {/* Mobile compact brand row */}
           <div className="absolute left-1/2 top-6 -translate-x-1/2 lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="relative h-8 w-8 shrink-0">
-                <span className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-40 blur-md" />
-                <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500">
-                  <img src={logo} alt="" className="h-5 w-5" decoding="async" />
-                </span>
-              </div>
+              <img
+                src={logo}
+                alt="MocroVerse"
+                className="h-10 w-10 shrink-0 object-contain"
+                decoding="async"
+              />
               <span className="display-font text-sm font-extrabold tracking-[0.22em]">
                 MOCRO<span className="text-gradient">VERSE</span>
               </span>
@@ -403,7 +403,7 @@ export default function Auth() {
                   <button
                     type="submit"
                     disabled={loading || (!isLogin && !strength.valid)}
-                    className="group relative mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white transition active:translate-y-px disabled:opacity-60"
+                    className="btn-neon group relative mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white transition active:translate-y-px disabled:opacity-60"
                   >
                     <span className="absolute inset-0 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500" />
                     <span className="absolute -inset-px rounded-2xl bg-gradient-to-r from-violet-500 via-fuchsia-400 to-cyan-400 opacity-50 blur-md transition group-hover:opacity-90" />
