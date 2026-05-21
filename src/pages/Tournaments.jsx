@@ -6,7 +6,6 @@ import { toast } from "../utils/toast";
 import { report } from "../utils/report";
 import ConfirmModal from "../components/ConfirmModal";
 import {
-  IconCheck,
   IconClose,
   IconCrosshair,
   IconFlag,
@@ -19,6 +18,7 @@ import {
   IconTrophy,
   IconUsers,
 } from "../components/Icon";
+import GameSelector from "../components/GameSelector";
 
 const GAMES = [
   { name: "Valorant", icon: "🎯" },
@@ -165,45 +165,6 @@ function Pill({ active, onClick, children }) {
   );
 }
 
-/** Visual game-card grid selector. */
-function GameGrid({ value, onChange }) {
-  return (
-    <div className="grid grid-cols-3 gap-3">
-      {GAMES.map((g) => {
-        const active = value === g.name;
-        return (
-          <button
-            key={g.name}
-            type="button"
-            onClick={() => onChange(g.name)}
-            className={`group relative flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 p-3 transition duration-150 hover:scale-105 ${
-              active
-                ? "border-violet-500 bg-violet-500/20 shadow-[0_0_22px_rgba(124,58,237,0.4)]"
-                : "border-transparent bg-white/[0.04] hover:border-violet-400"
-            }`}
-          >
-            {active && (
-              <span className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-violet-500 text-white shadow-[0_0_10px_rgba(124,58,237,0.7)]">
-                <IconCheck className="h-2.5 w-2.5" />
-              </span>
-            )}
-            <span className="text-2xl leading-none" aria-hidden>
-              {g.icon}
-            </span>
-            <span
-              className={`text-center text-[11px] font-semibold leading-tight ${
-                active ? "text-white" : "text-zinc-300"
-              }`}
-            >
-              {g.name}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function CreateModal({ open, onClose, onCreated }) {
   const initial = useRef({
     title: "",
@@ -340,7 +301,7 @@ function CreateModal({ open, onClose, onCreated }) {
           {/* Game — visual card grid */}
           <div>
             <FieldHeader icon={<IconCrosshair className="h-3 w-3" />} label="Game" />
-            <GameGrid
+            <GameSelector
               value={form.game}
               onChange={(g) => setField("game", g)}
             />

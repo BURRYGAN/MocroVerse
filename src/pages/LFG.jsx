@@ -10,6 +10,7 @@ import api from "../services/api";
 import { getUser } from "../utils/auth";
 import { report } from "../utils/report";
 import ConfirmModal from "../components/ConfirmModal";
+import GameSelector from "../components/GameSelector";
 import {
   IconCheck,
   IconChevron,
@@ -481,34 +482,31 @@ function CreateModal({ open, onClose, onCreated }) {
         </div>
 
         <form onSubmit={submit} className="space-y-5 p-6">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="block">
-              <FieldHeader
-                icon={<IconCrosshair className="h-3 w-3" />}
-                label="Game"
-              />
-              <GameSelect
-                value={form.game}
-                onChange={(g) => setForm((prev) => ({ ...prev, game: g }))}
-                options={GAME_OPTIONS}
-              />
-            </div>
-            <label className="block">
-              <FieldHeader
-                icon={<IconTrophy className="h-3 w-3" />}
-                label="Rank"
-                hint="Optional"
-              />
-              <input
-                type="text"
-                name="rank"
-                value={form.rank}
-                onChange={change}
-                placeholder="Diamond, Immortal, etc."
-                className="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-3 text-sm outline-none transition placeholder:text-zinc-500 focus:border-cyan-500/40 focus:ring-2 focus:ring-cyan-500/10"
-              />
-            </label>
+          <div className="block">
+            <FieldHeader
+              icon={<IconCrosshair className="h-3 w-3" />}
+              label="Game"
+            />
+            <GameSelector
+              value={form.game}
+              onChange={(g) => setForm((prev) => ({ ...prev, game: g }))}
+            />
           </div>
+          <label className="block">
+            <FieldHeader
+              icon={<IconTrophy className="h-3 w-3" />}
+              label="Rank"
+              hint="Optional"
+            />
+            <input
+              type="text"
+              name="rank"
+              value={form.rank}
+              onChange={change}
+              placeholder="Diamond, Immortal, etc."
+              className="w-full rounded-xl border border-white/10 bg-ink-950/60 px-3 py-3 text-sm outline-none transition placeholder:text-zinc-500 focus:border-cyan-500/40 focus:ring-2 focus:ring-cyan-500/10"
+            />
+          </label>
 
           <div>
             <FieldHeader
