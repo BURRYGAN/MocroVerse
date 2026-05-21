@@ -41,16 +41,18 @@ export default function GameSelector({ value, onChange }) {
               <img
                 src={game.logo}
                 alt={game.name}
-                className="w-10 h-10 object-contain rounded-lg"
+                className="w-12 h-12 object-contain"
                 onError={e => {
+                  e.target.onerror = null
+                  e.target.src = ''
                   e.target.style.display = 'none'
-                  e.target.nextSibling.style.display = 'flex'
+                  e.target.nextElementSibling.style.display = 'flex'
                 }}
               />
             ) : null}
             {/* Fallback emoji */}
             <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center text-2xl"
+              className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl"
               style={{
                 display: game.logo ? 'none' : 'flex',
                 backgroundColor: game.color + '33'
