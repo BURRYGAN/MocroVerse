@@ -332,3 +332,88 @@ body {
   box-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(168, 85, 247, 0.4);
   transform: translateY(-1px);
 }
+
+/* -------------------------------------------------------------------------- */
+/*  Sidebar nav — flowing neon gradient on hover / active                     */
+/* -------------------------------------------------------------------------- */
+@keyframes flowGradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes neonPulse {
+  0%   { box-shadow: 0 0 8px rgba(168, 85, 247, 0.4), 0 0 16px rgba(6, 182, 212, 0.2); }
+  50%  { box-shadow: 0 0 16px rgba(168, 85, 247, 0.7), 0 0 32px rgba(6, 182, 212, 0.4); }
+  100% { box-shadow: 0 0 8px rgba(168, 85, 247, 0.4), 0 0 16px rgba(6, 182, 212, 0.2); }
+}
+
+.nav-item-flow {
+  position: relative;
+  transition: all 0.3s ease;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.nav-item-flow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    270deg,
+    rgba(168, 85, 247, 0),
+    rgba(168, 85, 247, 0.15),
+    rgba(6, 182, 212, 0.15),
+    rgba(168, 85, 247, 0)
+  );
+  background-size: 300% 300%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  border-radius: 12px;
+}
+
+/* Keep the icon, label and badges above the flowing ::before gradient. */
+.nav-item-flow > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nav-item-flow:hover::before {
+  opacity: 1;
+  animation: flowGradient 2s ease infinite;
+}
+
+.nav-item-flow:hover {
+  animation: neonPulse 1.5s ease infinite;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(168, 85, 247, 0.05);
+}
+
+.nav-item-flow.active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(6, 182, 212, 0.1));
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.3), inset 0 0 12px rgba(168, 85, 247, 0.05);
+}
+
+.nav-item-flow.active::before {
+  opacity: 1;
+  animation: flowGradient 3s ease infinite;
+}
+
+.nav-item-flow .nav-label {
+  transition: all 0.3s ease;
+  -webkit-text-fill-color: inherit;
+}
+
+.nav-item-flow:hover svg,
+.nav-item-flow:hover .nav-icon {
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.8));
+  transition: filter 0.3s ease;
+}
+
+.nav-item-flow:hover .nav-label {
+  background: linear-gradient(90deg, #a855f7, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

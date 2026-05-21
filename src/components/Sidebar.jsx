@@ -131,9 +131,9 @@ export default function Sidebar() {
                   to={link.path}
                   end={link.path === "/"}
                   className={({ isActive }) =>
-                    `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    `nav-item-flow group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                       isActive
-                        ? "bg-gradient-to-r from-violet-600/20 via-fuchsia-500/10 to-transparent text-white ring-1 ring-inset ring-cyan-500/30"
+                        ? "active bg-gradient-to-r from-violet-600/20 via-fuchsia-500/10 to-transparent text-white ring-1 ring-inset ring-cyan-500/30"
                         : "text-zinc-300 hover:bg-white/[0.04] hover:text-white"
                     }`
                   }
@@ -149,7 +149,9 @@ export default function Sidebar() {
                       >
                         <link.icon className="h-4 w-4" />
                       </span>
-                      <span className="flex-1 truncate">{t(link.labelKey)}</span>
+                      <span className="nav-label flex-1 truncate">
+                        {t(link.labelKey)}
+                      </span>
                       {link.countKey && (
                         <CountBadge
                           count={counts[link.countKey]}
@@ -175,9 +177,9 @@ export default function Sidebar() {
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                `nav-item-flow group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                   isActive
-                    ? "bg-amber-500/15 text-amber-200 ring-1 ring-inset ring-amber-500/30"
+                    ? "active bg-amber-500/15 text-amber-200 ring-1 ring-inset ring-amber-500/30"
                     : "text-zinc-300 hover:bg-white/[0.04] hover:text-white"
                 }`
               }
@@ -185,7 +187,7 @@ export default function Sidebar() {
               <span className="grid h-7 w-7 place-items-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300">
                 <IconShield className="h-4 w-4" />
               </span>
-              <span className="flex-1 truncate">{t("nav.admin")}</span>
+              <span className="nav-label flex-1 truncate">{t("nav.admin")}</span>
             </NavLink>
           </div>
         )}
