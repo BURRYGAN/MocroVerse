@@ -140,7 +140,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setCreateOpen((v) => !v)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-lg font-black text-white shadow-lg shadow-purple-500/30 transition-all duration-200 hover:scale-110 hover:opacity-90"
+              className="btn-neon flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-cyan-500 text-lg font-black text-white transition-all duration-200 hover:scale-110 hover:opacity-90"
               title="Quick create"
               aria-label="Quick create"
             >

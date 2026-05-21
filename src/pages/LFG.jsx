@@ -582,7 +582,7 @@ function CreateModal({ open, onClose, onCreated }) {
             <button
               type="submit"
               disabled={busy}
-              className="group relative inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white transition disabled:opacity-50"
+              className="btn-neon group relative inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-white transition disabled:opacity-50"
             >
               <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-500" />
               <span className="absolute -inset-px rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-400 to-cyan-400 opacity-50 blur-md transition group-hover:opacity-80" />

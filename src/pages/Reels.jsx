@@ -289,7 +289,7 @@ function ReelCard({
               <button
                 type="button"
                 onClick={() => onFollowUser?.(Number(reel.user_id))}
-                className={`ml-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur transition ${
+                className={`btn-neon ml-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider backdrop-blur transition ${
                   isFollowingAuthor
                     ? "bg-gradient-to-b from-slate-200 to-slate-400 text-slate-900"
                     : "bg-rose-500 text-white hover:bg-rose-600"

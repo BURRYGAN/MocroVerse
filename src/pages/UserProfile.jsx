@@ -286,7 +286,7 @@ export default function UserProfile() {
                     type="button"
                     onClick={handleFollow}
                     disabled={followBusy}
-                    className={`rounded-xl px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
+                    className={`btn-neon rounded-xl px-5 py-2 text-sm font-bold transition disabled:opacity-50 ${
                       following
                         ? "bg-gradient-to-b from-slate-200 to-slate-400 text-slate-900 hover:opacity-90"
                         : "bg-rose-500 text-white hover:bg-rose-600"
@@ -298,7 +298,7 @@ export default function UserProfile() {
                     type="button"
                     onClick={handleAddFriend}
                     disabled={friendBusy || !canAddFriend}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-bold transition disabled:opacity-60 ${
+                    className={`btn-neon inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-bold transition disabled:opacity-60 ${
                       friendStatus === "accepted"
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
                         : friendStatus === "pending"
@@ -316,7 +316,7 @@ export default function UserProfile() {
                   <button
                     type="button"
                     onClick={handleMessage}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-bold text-zinc-200 transition hover:border-white/25 hover:text-white"
+                    className="btn-neon inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-sm font-bold text-zinc-200 transition hover:border-white/25 hover:text-white"
                   >
                     <IconChat className="h-4 w-4" />
                     Message
