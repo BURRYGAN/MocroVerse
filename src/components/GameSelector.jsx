@@ -36,13 +36,35 @@ export default function GameSelector({ value, onChange }) {
                          : 'border-gray-700 bg-gray-800/50 hover:border-purple-500/50 hover:bg-gray-700/50'
                        }`}
           >
-            {/* Game emoji on a colored tile — no CDN dependency */}
+            {/* Game logo on a colored tile — local file, initial fallback */}
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl
-                         transition-transform duration-200 group-hover:scale-110"
-              style={{ backgroundColor: game.bg, border: `1px solid ${game.color}40` }}
+              className="w-14 h-14 overflow-hidden rounded-2xl flex items-center
+                         justify-center transition-transform duration-200
+                         group-hover:scale-110"
+              style={{
+                backgroundColor: `${game.color}20`,
+                border: `1px solid ${game.color}40`,
+              }}
             >
-              {game.emoji}
+              {game.logo ? (
+                <img
+                  src={game.logo}
+                  alt={game.name}
+                  className="w-full h-full object-contain p-1.5"
+                  onError={e => {
+                    e.target.onerror = null
+                    e.target.style.display = 'none'
+                    e.target.nextElementSibling.style.display = 'flex'
+                  }}
+                />
+              ) : null}
+              {/* Shown when there's no logo, or the file is missing */}
+              <span
+                className="h-full w-full items-center justify-center text-xl font-black"
+                style={{ display: game.logo ? 'none' : 'flex', color: game.color }}
+              >
+                {game.name.charAt(0)}
+              </span>
             </div>
 
             {/* Game name */}

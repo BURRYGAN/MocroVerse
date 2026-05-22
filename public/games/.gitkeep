@@ -1,0 +1,9 @@
+Game logo files go here — served at /games/<file>.
+
+Expected filenames (must match the `logo` paths in src/data/games.js):
+  valorant.png   lol.png        fortnite.png   cs2.png
+  eafc.png       apex.png       cod.png        rocket-league.png
+  pubg.png       minecraft.png  free-fire.png
+
+Until a file is added, that game's card shows a coloured-initial
+fallback. "Other" has no logo by design.
