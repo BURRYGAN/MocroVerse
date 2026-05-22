@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
@@ -80,6 +80,9 @@ function NotificationRow({ notification }) {
 export default function MainLayout() {
   const { t } = useTranslation();
   const me = getUser();
+  const location = useLocation();
+  // The /discover 3D experience takes the whole screen — hide both rails.
+  const isDiscover = location.pathname === "/discover";
   const [friends, setFriends] = useState([]);
   const [pending, setPending] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -120,12 +123,17 @@ export default function MainLayout() {
         <Navbar />
 
         <div className="flex w-full">
-          <Sidebar />
+          {!isDiscover && <Sidebar />}
 
-          <main className="min-w-0 flex-1 px-4 py-6 md:px-0">
+          <main
+            className={`min-w-0 flex-1 ${
+              isDiscover ? "w-full p-0" : "px-4 py-6 md:px-0"
+            }`}
+          >
             <Outlet />
           </main>
 
+          {!isDiscover && (
           <aside className="hidden w-80 shrink-0 py-6 xl:block">
             <div className="sticky top-[88px] space-y-4">
               <RailCard
@@ -227,6 +235,7 @@ export default function MainLayout() {
               </div>
             </div>
           </aside>
+          )}
         </div>
 
         <Toaster />
