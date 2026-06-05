@@ -1,51 +1,65 @@
-/* eslint-disable react-hooks/set-state-in-effect --
- * This file is intentionally state-heavy: mousemove handlers for the
- * cursor glow and parallax, setInterval ticks for CountUp + chat reveal,
- * and the "show next bubble" pacing all setState inside effects on
- * purpose. Refactoring them to refs+rAF would obscure the intent and
- * roughly double the file's size. */
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
 // eslint-disable-next-line no-unused-vars
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
-/* -------------------------------------------------------------------------- */
-/*  Data                                                                       */
-/* -------------------------------------------------------------------------- */
+/* ── CONSTANTS ────────────────────────────────────────────────── */
 
-const LETTERS = "MOCROVERSE".split("");
+const BOOT_LINES = [
+  { text: "> INITIALIZING MOCROVERSE OS v2.0.26...",       delay: 0 },
+  { text: "> LOADING QUANTUM GAMING ENGINE...",            delay: 0.4 },
+  { text: "> ESTABLISHING MOROCCAN GRID CONNECTION...",    delay: 0.8 },
+  { text: "> NEURAL NETWORK STATUS: ONLINE ✓",             delay: 1.2 },
+  { text: "> SCANNING PLAYER DATABASE... 10,247 FOUND",    delay: 1.6 },
+  { text: "> LOADING TOURNAMENT SYSTEM... DONE ✓",         delay: 2.0 },
+  { text: "> ACTIVATING MOCROBOT AI CORE...",              delay: 2.4 },
+  { text: "> WARNING: EXTREME GAMING DETECTED",            delay: 2.8 },
+  { text: "> OVERRIDE ACCEPTED. LAUNCHING...",             delay: 3.2 },
+  { text: "> ██████████████████████ 100%",                 delay: 3.6 },
+  { text: "> ACCESS GRANTED. WELCOME GAMER.",              delay: 4.0 },
+];
 
 const FEATURES = [
-  { icon: "📰", title: "Social Feed",       desc: "Share clips and posts with the squad.",          stat: "50K+ posts" },
-  { icon: "🎬", title: "Clip Sharing",      desc: "Drop your highlight reel — go viral.",           stat: "Trending now" },
-  { icon: "💬", title: "Real-Time Chat",    desc: "WebSocket DMs with under 50 ms latency.",        stat: "<50 ms" },
-  { icon: "🎯", title: "Looking For Group", desc: "Find ranked teammates by game and rank.",        stat: "1K+ active squads" },
-  { icon: "🏆", title: "Tournaments",       desc: "Compete and climb the brackets.",                stat: "500+ events" },
-  { icon: "👥", title: "Friend System",     desc: "Build your gaming inner circle.",                stat: "25K+ links" },
-  { icon: "🤖", title: "MocroBot AI",       desc: "Gemini-powered gaming sidekick.",                stat: "Powered by Gemini" },
-  { icon: "🎮", title: "Community",         desc: "North Africa's biggest gaming community.",       stat: "10K+ players" },
+  { icon: "📰", title: "Social Feed",       desc: "Share clips and gaming moments with 10K+ players.", stat: "50K+ posts",        color: "#7c3aed" },
+  { icon: "💬", title: "Real-Time Chat",    desc: "WebSocket powered. Under 50ms latency.",            stat: "<50ms",             color: "#06b6d4" },
+  { icon: "🎯", title: "Looking For Group", desc: "Find perfect teammates for ranked matches.",        stat: "1K+ active squads", color: "#a855f7" },
+  { icon: "🏆", title: "Tournaments",       desc: "Compete and become a Moroccan legend.",             stat: "500+ tournaments",  color: "#22d3ee" },
+  { icon: "👥", title: "Friend System",     desc: "Build your squad and dominate together.",           stat: "25K+ friendships",  color: "#7c3aed" },
+  { icon: "🤖", title: "MocroBot AI",       desc: "Gemini-powered gaming assistant.",                  stat: "Powered by Gemini", color: "#06b6d4" },
+  { icon: "🎬", title: "Clip Sharing",      desc: "Go viral with your best highlights.",               stat: "100K+ views",       color: "#a855f7" },
+  { icon: "🔔", title: "Notifications",     desc: "Real-time alerts for everything that matters.",     stat: "Instant",           color: "#22d3ee" },
 ];
 
 const STATS = [
-  { value: 10000, suffix: "+", label: "Players" },
-  { value: 50000, suffix: "+", label: "Clips" },
-  { value: 500,   suffix: "+", label: "Tournaments" },
-  { value: 25000, suffix: "+", label: "Friendships" },
+  { value: 10247, suffix: "+", label: "Players",      icon: "👾" },
+  { value: 50000, suffix: "+", label: "Clips Shared", icon: "🎬" },
+  { value: 500,   suffix: "+", label: "Tournaments",  icon: "🏆" },
+  { value: 25000, suffix: "+", label: "Friendships",  icon: "👥" },
 ];
 
 const CHAT_MESSAGES = [
-  { role: "user", text: "What's the best Valorant agent for ranked?" },
-  { role: "bot",  text: "Jett and Reyna are top picks 🎯 — high carry potential at any rank." },
-  { role: "user", text: "How do I improve my aim?" },
-  { role: "bot",  text: "Range daily + Aim Lab 💪 Focus on flick consistency, not raw speed." },
+  { role: "user", text: "Best Valorant agent for ranked?" },
+  { role: "bot",  text: "Jett or Reyna for solo carry 🎯 High impact, great escape tools." },
+  { role: "user", text: "How do I rank up faster?" },
+  { role: "bot",  text: "Play 2-3 agents max, focus on utility usage and communication 💪" },
+  { role: "user", text: "Any Moroccan teams to watch?" },
+  { role: "bot",  text: "Check the MocroVerse tournament section — top squads compete weekly! 🇲🇦" },
 ];
 
-/* -------------------------------------------------------------------------- */
-/*  Persistent overlays                                                        */
-/* -------------------------------------------------------------------------- */
+const MOROCCO_CITIES = [
+  { name: "Casablanca", x: 18, y: 42, players: 3241 },
+  { name: "Rabat",      x: 22, y: 35, players: 1820 },
+  { name: "Marrakech",  x: 28, y: 58, players: 1540 },
+  { name: "Fes",        x: 38, y: 30, players: 1200 },
+  { name: "Tangier",    x: 28, y: 18, players: 980  },
+  { name: "Agadir",     x: 18, y: 72, players: 760  },
+  { name: "Oujda",      x: 62, y: 28, players: 640  },
+  { name: "Meknes",     x: 34, y: 33, players: 520  },
+];
+
+/* ── CURSOR GLOW ──────────────────────────────────────────────── */
 
 function CursorGlow() {
-  // Park it off-screen until the first mousemove so it doesn't flash at 0,0.
   const [pos, setPos] = useState({ x: -400, y: -400 });
   useEffect(() => {
     const move = (e) => setPos({ x: e.clientX, y: e.clientY });
@@ -55,47 +69,50 @@ function CursorGlow() {
   return (
     <motion.div
       className="pointer-events-none fixed left-0 top-0 z-50 rounded-full"
-      animate={{ x: pos.x - 150, y: pos.y - 150 }}
-      transition={{ type: "spring", stiffness: 150, damping: 15 }}
+      animate={{ x: pos.x - 200, y: pos.y - 200 }}
+      transition={{ type: "spring", stiffness: 120, damping: 18 }}
       style={{
-        width: 300,
-        height: 300,
+        width: 400,
+        height: 400,
         background:
-          "radial-gradient(circle, rgba(168,85,247,0.12) 0%, transparent 70%)",
+          "radial-gradient(circle, rgba(168,85,247,0.10) 0%, transparent 70%)",
       }}
     />
   );
 }
 
+/* ── FLOATING PARTICLES ───────────────────────────────────────── */
+
 function FloatingParticles() {
-  // Lazy useState: seeded once on mount, treated as pure by react-hooks/purity.
+  // Lazy useState (pure init) — react-hooks/purity rejects Math.random in useMemo.
   const [particles] = useState(() =>
-    Array.from({ length: 30 }, (_, i) => ({
+    Array.from({ length: 40 }, (_, i) => ({
       id: i,
       x: Math.random() * 100,
-      size: Math.random() * 4 + 1,
-      duration: Math.random() * 15 + 10,
-      delay: Math.random() * 10,
-      opacity: Math.random() * 0.5 + 0.1,
+      size: Math.random() * 3 + 1,
+      duration: Math.random() * 20 + 12,
+      delay: Math.random() * 15,
+      color: Math.random() > 0.5 ? "#a855f7" : "#06b6d4",
+      opacity: Math.random() * 0.4 + 0.1,
     }))
   );
-  const innerHeight =
+  const viewportH =
     typeof window !== "undefined" ? window.innerHeight : 800;
-
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       {particles.map((p) => (
         <motion.div
           key={p.id}
-          className="absolute rounded-full bg-purple-400"
+          className="absolute rounded-full"
           style={{
             left: `${p.x}%`,
+            bottom: -10,
             width: p.size,
             height: p.size,
-            opacity: p.opacity,
+            background: p.color,
           }}
           animate={{
-            y: [innerHeight + 20, -20],
+            y: [0, -(viewportH + 40)],
             opacity: [0, p.opacity, p.opacity, 0],
           }}
           transition={{
@@ -110,19 +127,186 @@ function FloatingParticles() {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  CountUp                                                                    */
-/* -------------------------------------------------------------------------- */
+/* ── HEX GRID BACKGROUND ──────────────────────────────────────── */
 
-function CountUp({ target, suffix = "" }) {
+function HexGrid() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-0 opacity-10">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="hex" x="0" y="0" width="56" height="48" patternUnits="userSpaceOnUse">
+            <polygon
+              points="28,4 52,16 52,40 28,52 4,40 4,16"
+              fill="none"
+              stroke="#7c3aed"
+              strokeWidth="0.8"
+            />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hex)" />
+      </svg>
+    </div>
+  );
+}
+
+/* ── GLITCH TEXT ──────────────────────────────────────────────── */
+
+function GlitchText({ text, className }) {
+  const [glitching, setGlitching] = useState(false);
+  // Memoise a stable skew so it doesn't change every render.
+  const [skew] = useState(() => Math.random() * 4 - 2);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setGlitching(true);
+      setTimeout(() => setGlitching(false), 150);
+    }, 4000 + Math.random() * 3000);
+    return () => clearInterval(interval);
+  }, []);
+  return (
+    <span
+      className={className}
+      style={{
+        filter: glitching
+          ? "drop-shadow(2px 0 #ff0080) drop-shadow(-2px 0 #00ffff)"
+          : "none",
+        transform: glitching ? `skewX(${skew}deg)` : "none",
+        transition: "filter 0.05s, transform 0.05s",
+        display: "inline-block",
+      }}
+    >
+      {text}
+    </span>
+  );
+}
+
+/* ── TYPEWRITER LINE ──────────────────────────────────────────── */
+
+function TypewriterLine({ text, onDone }) {
+  const [displayed, setDisplayed] = useState("");
+  useEffect(() => {
+    let i = 0;
+    const t = setInterval(() => {
+      i += 1;
+      setDisplayed(text.slice(0, i));
+      if (i >= text.length) {
+        clearInterval(t);
+        onDone?.();
+      }
+    }, 22);
+    return () => clearInterval(t);
+    // onDone is intentionally stable from the parent's closure.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return (
+    <span className="font-mono text-sm text-green-400">
+      {displayed}
+      <span className="animate-pulse">▋</span>
+    </span>
+  );
+}
+
+/* ── BOOT SCREEN ──────────────────────────────────────────────── */
+
+function BootScreen({ onComplete }) {
+  const [visibleLines, setVisibleLines] = useState([]);
+  const [currentLine, setCurrentLine] = useState(0);
+
+  useEffect(() => {
+    if (currentLine >= BOOT_LINES.length) {
+      const finish = setTimeout(() => {
+        setTimeout(onComplete, 800);
+      }, 600);
+      return () => clearTimeout(finish);
+    }
+    const line = BOOT_LINES[currentLine];
+    const timer = setTimeout(
+      () => {
+        setVisibleLines((prev) => [...prev, line.text]);
+        setCurrentLine((prev) => prev + 1);
+      },
+      currentLine === 0 ? 400 : 480
+    );
+    return () => clearTimeout(timer);
+    // onComplete is read from the latest closure when the boot finishes —
+    // we don't want this effect to re-run on every parent render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentLine]);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex flex-col items-start justify-center overflow-hidden bg-black px-12"
+      exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
+      transition={{ duration: 0.8 }}
+    >
+      {/* Scanlines */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,0,0.015) 2px, rgba(0,255,0,0.015) 4px)",
+        }}
+      />
+
+      {/* Top bar */}
+      <div className="absolute left-12 right-12 top-6 flex items-center justify-between">
+        <span className="font-mono text-xs tracking-widest text-green-500">
+          MOCROVERSE_OS v2.0.26
+        </span>
+        <span className="animate-pulse font-mono text-xs text-green-500">
+          ● BOOTING...
+        </span>
+      </div>
+
+      {/* Boot lines */}
+      <div className="w-full max-w-2xl space-y-2">
+        {visibleLines.map((line, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.2 }}
+            className={`font-mono text-sm ${
+              line.includes("✓")
+                ? "text-green-400"
+                : line.includes("WARNING")
+                ? "text-yellow-400"
+                : line.includes("GRANTED")
+                ? "text-base font-bold text-cyan-400"
+                : line.includes("██")
+                ? "text-green-300"
+                : "text-green-500"
+            }`}
+          >
+            {line}
+          </motion.div>
+        ))}
+        {currentLine < BOOT_LINES.length && (
+          <TypewriterLine text={BOOT_LINES[currentLine]?.text || ""} />
+        )}
+      </div>
+
+      {/* Bottom bar */}
+      <div className="absolute bottom-6 left-12 right-12">
+        <div className="mb-3 h-px bg-green-900" />
+        <div className="flex justify-between font-mono text-xs text-green-800">
+          <span>BIOS v4.2.1 | QUANTUM CORE x64</span>
+          <span>🇲🇦 MOROCCAN GAMING NETWORK</span>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ── COUNTUP ──────────────────────────────────────────────────── */
+
+function CountUp({ target, suffix }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-
   useEffect(() => {
     if (!inView) return undefined;
     let start = 0;
-    const step = target / 60;
+    const step = target / 80;
     const timer = setInterval(() => {
       start += step;
       if (start >= target) {
@@ -131,10 +315,9 @@ function CountUp({ target, suffix = "" }) {
       } else {
         setCount(Math.floor(start));
       }
-    }, 1000 / 30);
+    }, 1000 / 60);
     return () => clearInterval(timer);
   }, [inView, target]);
-
   return (
     <span ref={ref}>
       {count.toLocaleString()}
@@ -143,94 +326,249 @@ function CountUp({ target, suffix = "" }) {
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Section 1 — Cinematic intro                                                */
-/* -------------------------------------------------------------------------- */
+/* ── MOROCCO MAP ──────────────────────────────────────────────── */
 
-function Section1Intro() {
-  // Seeded once on mount so re-renders don't re-shuffle the letters.
-  const [scatter] = useState(() =>
-    LETTERS.map(() => {
-      const W = typeof window !== "undefined" ? window.innerWidth : 1200;
-      const H = typeof window !== "undefined" ? window.innerHeight : 800;
-      return {
-        x: (Math.random() - 0.5) * W,
-        y: (Math.random() - 0.5) * H,
-        rotate: Math.random() * 360,
-      };
-    })
-  );
-
+function MoroccoMap() {
   return (
-    <section className="relative z-10 flex min-h-screen items-center justify-center overflow-hidden px-6">
-      <div className="flex flex-col items-center">
-        <div className="flex">
-          {LETTERS.map((letter, i) => (
-            <motion.span
-              key={i}
-              initial={{
-                x: scatter[i].x,
-                y: scatter[i].y,
-                opacity: 0,
-                scale: 0,
-                rotate: scatter[i].rotate,
-              }}
-              animate={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 80,
-                damping: 12,
-                delay: i * 0.08 + 0.3,
-              }}
-              className="text-[10vw] font-black leading-none"
+    <div className="relative mx-auto w-full max-w-2xl">
+      <svg viewBox="0 0 100 100" className="w-full opacity-30">
+        <path
+          d="M20,15 L70,10 L85,20 L90,40 L80,65 L70,80 L50,90 L25,85 L10,70 L8,50 L15,30 Z"
+          fill="none"
+          stroke="#7c3aed"
+          strokeWidth="0.8"
+        />
+      </svg>
+
+      {MOROCCO_CITIES.map((city, i) => (
+        <motion.div
+          key={city.name}
+          className="absolute"
+          style={{ left: `${city.x}%`, top: `${city.y}%` }}
+          initial={{ opacity: 0, scale: 0 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ delay: i * 0.15, type: "spring", stiffness: 200 }}
+        >
+          <motion.div
+            className="absolute rounded-full border border-purple-500"
+            style={{ width: 30, height: 30, top: -12, left: -12 }}
+            animate={{ scale: [1, 2, 1], opacity: [0.8, 0, 0.8] }}
+            transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
+          />
+          <div
+            className="relative z-10 h-2 w-2 rounded-full bg-purple-400"
+            style={{ boxShadow: "0 0 8px #a855f7" }}
+          />
+          <div className="absolute left-4 top-0 whitespace-nowrap">
+            <span className="font-mono text-[9px] text-purple-300">
+              {city.name}
+            </span>
+            <br />
+            <span className="font-mono text-[8px] text-cyan-400">
+              {city.players.toLocaleString()} players
+            </span>
+          </div>
+          {i < MOROCCO_CITIES.length - 1 && (
+            <svg
+              className="pointer-events-none absolute"
               style={{
-                background:
-                  "linear-gradient(135deg, #e879f9, #a855f7, #06b6d4)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                filter: "drop-shadow(0 0 20px rgba(168,85,247,0.8))",
+                left: 4,
+                top: 4,
+                width: `${(MOROCCO_CITIES[i + 1].x - city.x) * 6}px`,
+                height: `${Math.abs(MOROCCO_CITIES[i + 1].y - city.y) * 3}px`,
+                overflow: "visible",
               }}
             >
-              {letter}
-            </motion.span>
-          ))}
-        </div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.8 }}
-          className="mt-8 text-base tracking-[0.5em] text-gray-400 md:text-xl"
-        >
-          MOROCCAN&nbsp;GAMING&nbsp;UNIVERSE
-        </motion.p>
-      </div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        animate={{ y: [0, 12, 0] }}
-        transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-        className="absolute bottom-12 left-1/2 -translate-x-1/2"
-      >
-        <div className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-purple-500 pt-2">
-          <motion.div
-            animate={{ y: [0, 14, 0], opacity: [1, 0, 1] }}
-            transition={{ repeat: Infinity, duration: 1.5 }}
-            className="h-1.5 w-1.5 rounded-full bg-purple-400"
-          />
-        </div>
-      </motion.div>
-    </section>
+              <motion.line
+                x1="0"
+                y1="0"
+                x2={`${(MOROCCO_CITIES[i + 1].x - city.x) * 6}`}
+                y2={`${(MOROCCO_CITIES[i + 1].y - city.y) * 3}`}
+                stroke="#7c3aed"
+                strokeWidth="0.5"
+                strokeOpacity="0.4"
+                strokeDasharray="4 4"
+                initial={{ pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1, delay: i * 0.2 }}
+              />
+            </svg>
+          )}
+        </motion.div>
+      ))}
+    </div>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Section 2 — Cursor parallax universe                                       */
-/* -------------------------------------------------------------------------- */
+/* ── OS WINDOW ────────────────────────────────────────────────── */
 
-function Section2Parallax() {
+function OSWindow({ title, children, delay = 0, color = "#7c3aed" }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.85, y: 40 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ type: "spring", stiffness: 80, damping: 15, delay }}
+      whileHover={{ scale: 1.02, zIndex: 10 }}
+      className="relative overflow-hidden rounded-2xl border"
+      style={{
+        borderColor: `${color}40`,
+        background: "rgba(5,5,20,0.85)",
+        backdropFilter: "blur(20px)",
+        boxShadow: `0 0 40px ${color}20, inset 0 0 40px ${color}05`,
+      }}
+    >
+      <div
+        className="flex items-center gap-2 border-b px-4 py-3"
+        style={{ borderColor: `${color}30`, background: `${color}10` }}
+      >
+        <div className="flex gap-1.5">
+          <div className="h-3 w-3 rounded-full bg-red-500/80" />
+          <div className="h-3 w-3 rounded-full bg-yellow-500/80" />
+          <div className="h-3 w-3 rounded-full bg-green-500/80" />
+        </div>
+        <span className="ml-2 font-mono text-xs" style={{ color }}>
+          {title}
+        </span>
+        <div className="ml-auto flex gap-3 font-mono text-xs text-gray-600">
+          <span>_</span>
+          <span>□</span>
+          <span>×</span>
+        </div>
+      </div>
+      <div className="p-5">{children}</div>
+    </motion.div>
+  );
+}
+
+/* ── MOCROBOT CHAT ────────────────────────────────────────────── */
+
+function MocroBotChat() {
+  const [visible, setVisible] = useState(1);
+  const [typing, setTyping] = useState(false);
+  const inViewRef = useRef(null);
+  const inView = useInView(inViewRef, { once: true });
+
+  useEffect(() => {
+    if (!inView) return undefined;
+    const timeouts = [];
+    const show = (i) => {
+      if (i >= CHAT_MESSAGES.length) return;
+      if (CHAT_MESSAGES[i].role === "bot") {
+        setTyping(true);
+        timeouts.push(
+          setTimeout(() => {
+            setTyping(false);
+            setVisible(i + 1);
+            timeouts.push(setTimeout(() => show(i + 1), 2000));
+          }, 1500)
+        );
+      } else {
+        setVisible(i + 1);
+        timeouts.push(setTimeout(() => show(i + 1), 1200));
+      }
+    };
+    timeouts.push(setTimeout(() => show(1), 800));
+    return () => timeouts.forEach(clearTimeout);
+  }, [inView]);
+
+  return (
+    <div ref={inViewRef} className="max-h-72 space-y-3 overflow-hidden">
+      <AnimatePresence>
+        {CHAT_MESSAGES.slice(0, visible).map((msg, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 16, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 20 }}
+            className={`flex ${
+              msg.role === "user" ? "justify-end" : "justify-start"
+            }`}
+          >
+            {msg.role === "bot" && (
+              <div className="mr-2 mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-purple-600 text-sm">
+                🤖
+              </div>
+            )}
+            <div
+              className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                msg.role === "user"
+                  ? "rounded-tr-sm bg-purple-600/80 text-white"
+                  : "rounded-tl-sm border border-purple-500/20 bg-gray-800/80 text-gray-200"
+              }`}
+            >
+              {msg.text}
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+      {typing && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex items-center gap-2"
+        >
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-purple-600 text-sm">
+            🤖
+          </div>
+          <div className="flex gap-1 rounded-2xl rounded-tl-sm border border-purple-500/20 bg-gray-800/80 px-4 py-3">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                className="h-1.5 w-1.5 rounded-full bg-purple-400"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
+              />
+            ))}
+          </div>
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+/* ── MAIN SCENE ───────────────────────────────────────────────── */
+
+// Pre-seed the hero parallax stars ONCE per mount via lazy state — otherwise
+// cursor-driven re-renders re-randomise 190 stars every mousemove frame.
+function useParallaxLayers() {
+  return useState(() =>
+    [
+      { depth: 0.02, count: 120, size: 1, opacity: 0.4, glow: "none" },
+      { depth: 0.05, count: 50,  size: 2, opacity: 0.5, glow: "none" },
+      { depth: 0.09, count: 20,  size: 3, opacity: 0.7, glow: "0 0 6px #a855f7" },
+    ].map((layer) => ({
+      ...layer,
+      stars: Array.from({ length: layer.count }, () => ({
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        color: Math.random() > 0.5 ? "#a855f7" : "#06b6d4",
+      })),
+    }))
+  )[0];
+}
+
+// Hero letter scatter — also seeded once so they don't re-shuffle on every render.
+function useLetterScatter() {
+  return useState(() =>
+    "MOCROVERSE".split("").map(() => ({
+      x: (Math.random() - 0.5) * 1200,
+      y: (Math.random() - 0.5) * 800,
+      rotate: Math.random() * 360 - 180,
+    }))
+  )[0];
+}
+
+export default function DiscoverScene() {
+  const [booted, setBooted] = useState(false);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
+  const navigate = useNavigate();
+  const parallaxLayers = useParallaxLayers();
+  const scatter = useLetterScatter();
+  const letters = "MOCROVERSE".split("");
+
   useEffect(() => {
     const move = (e) =>
       setCursor({
@@ -241,483 +579,473 @@ function Section2Parallax() {
     return () => window.removeEventListener("mousemove", move);
   }, []);
 
-  // Per-layer star seeds — frozen on mount via lazy useState (pure to the
-  // hooks linter).
-  const [far] = useState(() =>
-    Array.from({ length: 200 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 1.5 + 0.5,
-    }))
-  );
-  const [medium] = useState(() =>
-    Array.from({ length: 80 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 2.5 + 1,
-    }))
-  );
-  const [foreground] = useState(() =>
-    Array.from({ length: 20 }, () => ({
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 4 + 2,
-    }))
-  );
-
-  const layer = (depth) => ({
-    transform: `translate(${cursor.x * depth * -100}px, ${
-      cursor.y * depth * -60
-    }px)`,
-    transition: "transform 0.1s ease-out",
-  });
-
   return (
-    <section className="relative z-10 flex min-h-screen items-center justify-center overflow-hidden px-6">
-      {/* Layer 1 — far stars */}
-      <div className="pointer-events-none absolute inset-0" style={layer(0.02)}>
-        {far.map((s, i) => (
-          <span
-            key={i}
-            className="absolute rounded-full bg-white"
-            style={{
-              left: `${s.x}%`,
-              top: `${s.y}%`,
-              width: s.size,
-              height: s.size,
-              opacity: 0.6,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Layer 2 — medium stars */}
-      <div className="pointer-events-none absolute inset-0" style={layer(0.05)}>
-        {medium.map((s, i) => (
-          <span
-            key={i}
-            className="absolute rounded-full bg-purple-200"
-            style={{
-              left: `${s.x}%`,
-              top: `${s.y}%`,
-              width: s.size,
-              height: s.size,
-              boxShadow: "0 0 6px rgba(216,180,254,0.65)",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Layer 3 — nebula clouds */}
-      <div className="pointer-events-none absolute inset-0" style={layer(0.08)}>
-        <div
-          className="absolute h-[420px] w-[420px] rounded-full blur-3xl"
-          style={{
-            left: "8%",
-            top: "20%",
-            background:
-              "radial-gradient(circle, rgba(168,85,247,0.35), transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute h-[320px] w-[320px] rounded-full blur-3xl"
-          style={{
-            right: "12%",
-            top: "30%",
-            background:
-              "radial-gradient(circle, rgba(6,182,212,0.32), transparent 70%)",
-          }}
-        />
-        <div
-          className="absolute h-[360px] w-[360px] rounded-full blur-3xl"
-          style={{
-            left: "32%",
-            bottom: "8%",
-            background:
-              "radial-gradient(circle, rgba(232,121,249,0.26), transparent 70%)",
-          }}
-        />
-      </div>
-
-      {/* Layer 4 — planets */}
-      <div className="pointer-events-none absolute inset-0" style={layer(0.12)}>
-        <div
-          className="absolute h-32 w-32 rounded-full"
-          style={{
-            left: "14%",
-            top: "32%",
-            background:
-              "radial-gradient(circle at 30% 30%, #c084fc, #6d28d9 70%, #1e1b4b)",
-            boxShadow:
-              "0 0 40px rgba(168,85,247,0.6), inset -15px -15px 30px rgba(0,0,0,0.4)",
-          }}
-        />
-        <div
-          className="absolute h-20 w-20 rounded-full"
-          style={{
-            right: "18%",
-            bottom: "28%",
-            background:
-              "radial-gradient(circle at 30% 30%, #67e8f9, #0891b2 70%, #164e63)",
-            boxShadow:
-              "0 0 30px rgba(34,211,238,0.65), inset -10px -10px 20px rgba(0,0,0,0.4)",
-          }}
-        />
-      </div>
-
-      {/* Layer 5 — bright foreground particles */}
-      <div className="pointer-events-none absolute inset-0" style={layer(0.18)}>
-        {foreground.map((s, i) => (
-          <span
-            key={i}
-            className="absolute rounded-full bg-cyan-300"
-            style={{
-              left: `${s.x}%`,
-              top: `${s.y}%`,
-              width: s.size,
-              height: s.size,
-              boxShadow: "0 0 10px rgba(103,232,249,0.9)",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Centered copy */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="relative z-10 text-center"
-      >
-        <h2 className="text-4xl font-black md:text-5xl">Your Universe Awaits</h2>
-        <p className="mt-4 text-base text-gray-400 md:text-xl">
-          Move your cursor to explore the depth
-        </p>
-      </motion.div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Section 3 — Holographic feature cards                                      */
-/* -------------------------------------------------------------------------- */
-
-function HolographicCard({ feature, index }) {
-  const left = index % 2 === 0;
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: left ? -150 : 150, rotateY: left ? -25 : 25 }}
-      whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ type: "spring", stiffness: 60, damping: 15, delay: 0.1 }}
-      whileHover={{ scale: 1.05, rotateY: left ? 5 : -5 }}
-      style={{ perspective: 1000, transformStyle: "preserve-3d" }}
-      className={`relative w-full max-w-lg cursor-pointer rounded-3xl p-[1px] ${
-        left ? "mr-auto" : "ml-auto"
-      }`}
-    >
-      {/* Holographic border */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 rounded-3xl"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(168,85,247,0.55), rgba(6,182,212,0.55), rgba(232,121,249,0.35))",
-          backgroundSize: "200% 200%",
-          animation: "holographic 3s ease infinite",
-        }}
-      />
-      <div className="relative rounded-3xl bg-black/85 p-8 backdrop-blur-xl">
-        <motion.div
-          animate={{ rotate: [0, 10, -10, 0] }}
-          transition={{ repeat: Infinity, duration: 4, delay: index * 0.5 }}
-          className="mb-4 text-6xl"
-        >
-          {feature.icon}
-        </motion.div>
-        <h3 className="mb-3 text-2xl font-black text-white md:text-3xl">
-          {feature.title}
-        </h3>
-        <p className="text-base leading-relaxed text-gray-300 md:text-lg">
-          {feature.desc}
-        </p>
-        <motion.div
-          initial={{ width: "0%" }}
-          whileInView={{ width: "100%" }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.5 }}
-          className="mt-6 h-0.5 bg-gradient-to-r from-purple-500 to-cyan-500"
-        />
-        <p className="mt-3 text-sm font-bold uppercase tracking-[0.18em] text-cyan-300">
-          {feature.stat}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
-function Section3Features() {
-  return (
-    <section className="relative z-10 mx-auto max-w-5xl px-6 py-32">
-      <div className="space-y-24 md:space-y-32">
-        {FEATURES.map((f, i) => (
-          <HolographicCard key={f.title} feature={f} index={i} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Section 4 — Live stats counter                                             */
-/* -------------------------------------------------------------------------- */
-
-function Section4Stats() {
-  return (
-    <section className="relative z-10 mx-auto max-w-6xl px-6 py-32">
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.5 }}
-        className="mb-12 text-center text-3xl font-black md:text-4xl"
-      >
-        A universe that's already alive
-      </motion.h2>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {STATS.map((s, i) => (
-          <motion.div
-            key={s.label}
-            initial={{ opacity: 0, y: 60 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.15, duration: 0.7 }}
-            className="rounded-3xl border border-purple-500/20 bg-purple-500/5 p-8 text-center backdrop-blur"
-          >
-            <div className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-5xl font-black text-transparent md:text-6xl">
-              <CountUp target={s.value} suffix={s.suffix} />
-            </div>
-            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
-              {s.label}
-            </p>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Section 5 — MocroBot spotlight                                             */
-/* -------------------------------------------------------------------------- */
-
-function Section5MocroBot() {
-  const containerRef = useRef(null);
-  const inView = useInView(containerRef, { once: true, margin: "-100px" });
-  const [visible, setVisible] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return undefined;
-    // Reveal the first bubble immediately, then one every 2.5 s.
-    setVisible(1);
-    const timer = setInterval(() => {
-      setVisible((v) => {
-        if (v >= CHAT_MESSAGES.length) {
-          clearInterval(timer);
-          return v;
-        }
-        return v + 1;
-      });
-    }, 2500);
-    return () => clearInterval(timer);
-  }, [inView]);
-
-  return (
-    <section
-      ref={containerRef}
-      className="relative z-10 mx-auto max-w-6xl px-6 py-32"
-    >
-      <div className="grid items-center gap-12 lg:grid-cols-2">
-        {/* Left — chat demo */}
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.4em] text-cyan-300">
-            MocroBot AI
-          </p>
-          <h2 className="mt-3 text-3xl font-black md:text-5xl">
-            Your Gemini-powered gaming sidekick
-          </h2>
-          <p className="mt-3 max-w-md text-sm text-gray-400">
-            Ask for builds, ranked tips, agent picks, or aim drills. MocroBot
-            keeps the conversation flowing while you queue.
-          </p>
-
-          <div className="mt-6 rounded-3xl border border-purple-500/30 bg-black/60 p-6 backdrop-blur-xl">
-            <div className="flex flex-col gap-3">
-              <AnimatePresence>
-                {CHAT_MESSAGES.slice(0, visible).map((msg, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 200, damping: 20 }}
-                    className={`flex ${
-                      msg.role === "user" ? "justify-end" : "justify-start"
-                    }`}
-                  >
-                    <div
-                      className={`max-w-xs rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                        msg.role === "user"
-                          ? "bg-purple-600 text-white"
-                          : "border border-purple-500/20 bg-gray-800 text-gray-200"
-                      }`}
-                    >
-                      {msg.text}
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          </div>
-        </div>
-
-        {/* Right — pulsing brain */}
-        <div className="relative flex h-[420px] items-center justify-center">
-          <motion.div
-            animate={{ scale: [1, 1.3, 1], opacity: [0.4, 0, 0.4] }}
-            transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-            className="absolute h-80 w-80 rounded-full border-2 border-purple-500/40"
-          />
-          <motion.div
-            animate={{ scale: [1, 1.2, 1], opacity: [0.6, 0.1, 0.6] }}
-            transition={{
-              repeat: Infinity,
-              duration: 2.4,
-              ease: "easeInOut",
-              delay: 0.3,
-            }}
-            className="absolute h-64 w-64 rounded-full border-2 border-cyan-400/40"
-          />
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 10, ease: "linear" }}
-            className="absolute h-48 w-48 rounded-full"
-            style={{
-              background:
-                "conic-gradient(from 0deg, transparent, rgba(168,85,247,0.55), transparent)",
-            }}
-          />
-          <motion.div
-            animate={{ scale: [0.95, 1.05, 0.95] }}
-            transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}
-            className="relative grid h-32 w-32 place-items-center rounded-full text-5xl"
-            style={{
-              background:
-                "radial-gradient(circle at 30% 30%, #d8b4fe, #7c3aed 60%, #1e1b4b)",
-              boxShadow:
-                "0 0 60px rgba(168,85,247,0.7), inset -10px -10px 25px rgba(0,0,0,0.4)",
-            }}
-          >
-            🤖
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Section 6 — Final CTA                                                      */
-/* -------------------------------------------------------------------------- */
-
-function Section6FinalCTA({ onEnter }) {
-  return (
-    <section className="relative z-10 flex min-h-screen items-center justify-center overflow-hidden px-6 text-center">
-      {/* Animated shifting background */}
-      <motion.div
-        animate={{
-          background: [
-            "radial-gradient(circle at 30% 50%, rgba(168,85,247,0.3) 0%, transparent 60%)",
-            "radial-gradient(circle at 70% 50%, rgba(6,182,212,0.3) 0%, transparent 60%)",
-            "radial-gradient(circle at 30% 50%, rgba(168,85,247,0.3) 0%, transparent 60%)",
-          ],
-        }}
-        transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
-        className="absolute inset-0"
-      />
-
-      <div className="relative z-10">
-        <motion.h2
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-6 text-5xl font-black md:text-7xl"
-        >
-          Ready to Join?
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
-          className="mb-12 text-base text-gray-400 md:text-xl"
-        >
-          10,000+ Moroccan gamers are already playing
-        </motion.p>
-        <motion.button
-          type="button"
-          whileHover={{
-            scale: 1.08,
-            boxShadow:
-              "0 0 60px rgba(168,85,247,0.8), 0 0 120px rgba(168,85,247,0.4)",
-          }}
-          whileTap={{ scale: 0.95 }}
-          onClick={onEnter}
-          className="rounded-2xl px-12 py-5 text-base font-black uppercase tracking-[0.18em] text-white md:px-16 md:py-6 md:text-xl"
-          style={{
-            background: "linear-gradient(135deg, #7c3aed, #a855f7, #06b6d4)",
-            boxShadow: "0 0 40px rgba(168,85,247,0.5)",
-          }}
-        >
-          Enter MocroVerse 🚀
-        </motion.button>
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Holographic keyframes (scoped to this page via a <style>)                  */
-/* -------------------------------------------------------------------------- */
-
-const HOLOGRAPHIC_KEYFRAMES = `
-@keyframes holographic {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-`;
-
-/* -------------------------------------------------------------------------- */
-/*  Default export                                                             */
-/* -------------------------------------------------------------------------- */
-
-export default function DiscoverScene() {
-  const navigate = useNavigate();
-
-  return (
-    <div className="relative overflow-x-hidden bg-[#03030a] text-white">
-      <style>{HOLOGRAPHIC_KEYFRAMES}</style>
-      <CursorGlow />
+    <div className="relative min-h-screen overflow-x-hidden bg-[#02020e] text-white">
+      <HexGrid />
       <FloatingParticles />
+      <CursorGlow />
 
-      <Section1Intro />
-      <Section2Parallax />
-      <Section3Features />
-      <Section4Stats />
-      <Section5MocroBot />
-      <Section6FinalCTA onEnter={() => navigate("/")} />
+      <AnimatePresence>
+        {!booted && (
+          <BootScreen key="boot" onComplete={() => setBooted(true)} />
+        )}
+      </AnimatePresence>
+
+      {booted && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1 }}
+        >
+          {/* ── SECTION 1 : HERO ─────────────────────────────── */}
+          <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 text-center">
+            {/* Parallax layers (stars seeded once via lazy state) */}
+            {parallaxLayers.map((layer, li) => (
+              <div
+                key={li}
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  transform: `translate(${cursor.x * layer.depth * -80}px, ${
+                    cursor.y * layer.depth * -60
+                  }px)`,
+                  transition: "transform 0.08s ease-out",
+                }}
+              >
+                {layer.stars.map((s, i) => (
+                  <div
+                    key={i}
+                    className="absolute rounded-full"
+                    style={{
+                      left: `${s.left}%`,
+                      top: `${s.top}%`,
+                      width: layer.size,
+                      height: layer.size,
+                      background: s.color,
+                      opacity: layer.opacity,
+                      boxShadow: layer.glow,
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+
+            {/* Central pulsing orb */}
+            <motion.div
+              className="pointer-events-none absolute rounded-full"
+              style={{
+                width: 600,
+                height: 600,
+                top: "50%",
+                left: "50%",
+                background:
+                  "radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%)",
+                transform: "translate(-50%,-50%)",
+              }}
+              animate={{ scale: [1, 1.15, 1] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            />
+
+            {/* Letter assembly */}
+            <div className="relative z-10 flex flex-wrap justify-center gap-0 md:gap-1">
+              {letters.map((letter, i) => (
+                <motion.span
+                  key={i}
+                  initial={{
+                    x: scatter[i].x,
+                    y: scatter[i].y,
+                    opacity: 0,
+                    scale: 0,
+                    rotate: scatter[i].rotate,
+                  }}
+                  animate={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 70,
+                    damping: 12,
+                    delay: i * 0.07 + 0.2,
+                  }}
+                  className="text-[12vw] font-black leading-none md:text-[9vw]"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #e879f9 0%, #a855f7 40%, #06b6d4 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    backgroundClip: "text",
+                    filter: "drop-shadow(0 0 25px rgba(168,85,247,0.7))",
+                  }}
+                >
+                  {letter}
+                </motion.span>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.1, duration: 0.8 }}
+              className="relative z-10 mt-4"
+            >
+              <p className="text-lg font-light uppercase tracking-[0.4em] text-gray-400 md:text-2xl">
+                Moroccan Gaming Universe
+              </p>
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: "100%" }}
+                transition={{ delay: 1.5, duration: 1.2 }}
+                className="mt-4 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent"
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.8, duration: 0.6 }}
+              className="relative z-10 mt-8 flex flex-wrap justify-center gap-4"
+            >
+              {["SYSTEM ONLINE", "AI ACTIVE", "10K+ PLAYERS"].map((badge, i) => (
+                <motion.span
+                  key={badge}
+                  className="rounded-full border border-green-500/40 px-4 py-1.5 font-mono text-xs font-bold text-green-400"
+                  style={{ background: "rgba(0,255,0,0.05)" }}
+                  animate={{ opacity: [0.7, 1, 0.7] }}
+                  transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
+                >
+                  ● {badge}
+                </motion.span>
+              ))}
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 2.2 }}
+              className="absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2"
+            >
+              <span className="font-mono text-xs uppercase tracking-widest text-gray-600">
+                Scroll to explore
+              </span>
+              <motion.div
+                className="flex h-10 w-6 items-start justify-center rounded-full border-2 border-purple-500/50 pt-2"
+                animate={{
+                  borderColor: [
+                    "rgba(168,85,247,0.3)",
+                    "rgba(168,85,247,0.8)",
+                    "rgba(168,85,247,0.3)",
+                  ],
+                }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <motion.div
+                  className="h-1.5 w-1.5 rounded-full bg-purple-400"
+                  animate={{ y: [0, 16, 0], opacity: [1, 0, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                />
+              </motion.div>
+            </motion.div>
+          </section>
+
+          {/* ── SECTION 2 : MOROCCO MAP ──────────────────────── */}
+          <section className="relative flex min-h-screen flex-col items-center justify-center px-6 py-20">
+            <motion.div
+              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 50 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="mb-16 text-center"
+            >
+              <span className="mb-4 block font-mono text-xs uppercase tracking-widest text-purple-400">
+                ● NETWORK STATUS : LIVE
+              </span>
+              <GlitchText
+                text="🇲🇦 The Moroccan Gaming Grid"
+                className="text-4xl font-black text-white md:text-6xl"
+              />
+              <p className="mt-4 text-lg text-gray-500">
+                Real-time player distribution across Morocco
+              </p>
+            </motion.div>
+
+            <MoroccoMap />
+
+            <motion.div
+              whileInView={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, scale: 0.8 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.5, type: "spring" }}
+              className="mt-12 text-center"
+            >
+              <div
+                className="text-6xl font-black"
+                style={{
+                  background: "linear-gradient(135deg, #a855f7, #06b6d4)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                <CountUp target={10247} suffix="+" />
+              </div>
+              <p className="mt-2 text-sm uppercase tracking-widest text-gray-400">
+                Active Players Online
+              </p>
+            </motion.div>
+          </section>
+
+          {/* ── SECTION 3 : OS WINDOWS (FEATURES) ───────────── */}
+          <section className="mx-auto min-h-screen max-w-6xl px-6 py-20">
+            <motion.div
+              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 40 }}
+              viewport={{ once: true }}
+              className="mb-16 text-center"
+            >
+              <span className="mb-4 block font-mono text-xs uppercase tracking-widest text-cyan-400">
+                ● APPLICATIONS LOADED
+              </span>
+              <h2 className="text-4xl font-black text-white md:text-6xl">
+                The Complete OS
+              </h2>
+              <p className="mt-4 text-lg text-gray-500">
+                Everything a Moroccan gamer needs
+              </p>
+            </motion.div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {FEATURES.map((f, i) => (
+                <OSWindow
+                  key={f.title}
+                  title={`mocroverse://${f.title.toLowerCase().replace(/ /g, "_")}`}
+                  delay={i * 0.08}
+                  color={f.color}
+                >
+                  <div className="flex items-start gap-4">
+                    <motion.div
+                      className="text-5xl"
+                      animate={{ rotate: [0, 8, -8, 0] }}
+                      transition={{ duration: 4, repeat: Infinity, delay: i * 0.6 }}
+                    >
+                      {f.icon}
+                    </motion.div>
+                    <div className="flex-1">
+                      <h3 className="mb-1 text-lg font-bold text-white">
+                        {f.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-gray-400">
+                        {f.desc}
+                      </p>
+                      <motion.div
+                        whileInView={{ width: "100%" }}
+                        initial={{ width: "0%" }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 1.2, delay: 0.3 + i * 0.05 }}
+                        className="mt-3 h-0.5 rounded"
+                        style={{
+                          background: `linear-gradient(90deg, ${f.color}, transparent)`,
+                        }}
+                      />
+                      <span
+                        className="mt-2 block font-mono text-xs"
+                        style={{ color: f.color }}
+                      >
+                        {f.stat}
+                      </span>
+                    </div>
+                  </div>
+                </OSWindow>
+              ))}
+            </div>
+          </section>
+
+          {/* ── SECTION 4 : LIVE STATS ───────────────────────── */}
+          <section className="flex min-h-screen flex-col items-center justify-center px-6 py-20">
+            <motion.div
+              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 40 }}
+              viewport={{ once: true }}
+              className="mb-16 text-center"
+            >
+              <span className="mb-4 block font-mono text-xs uppercase tracking-widest text-purple-400">
+                ● LIVE DATABASE METRICS
+              </span>
+              <h2 className="text-4xl font-black text-white md:text-6xl">
+                By The Numbers
+              </h2>
+            </motion.div>
+
+            <div className="grid w-full max-w-5xl grid-cols-2 gap-6 md:grid-cols-4">
+              {STATS.map((s, i) => (
+                <motion.div
+                  key={s.label}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 60 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.12, type: "spring", stiffness: 80 }}
+                  whileHover={{ scale: 1.06, y: -4 }}
+                  className="relative cursor-default overflow-hidden rounded-3xl border border-purple-500/20 bg-purple-500/5 p-8 text-center"
+                >
+                  <div
+                    className="absolute inset-0 opacity-0 transition-opacity duration-500 hover:opacity-100"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 50% 50%, rgba(168,85,247,0.1), transparent 70%)",
+                    }}
+                  />
+                  <div className="mb-3 text-3xl">{s.icon}</div>
+                  <div
+                    className="mb-2 text-4xl font-black md:text-5xl"
+                    style={{
+                      background: "linear-gradient(135deg, #a855f7, #06b6d4)",
+                      WebkitBackgroundClip: "text",
+                      WebkitTextFillColor: "transparent",
+                      backgroundClip: "text",
+                    }}
+                  >
+                    <CountUp target={s.value} suffix={s.suffix} />
+                  </div>
+                  <p className="text-sm uppercase tracking-widest text-gray-500">
+                    {s.label}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+
+          {/* ── SECTION 5 : MOCROBOT ─────────────────────────── */}
+          <section className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-20">
+            <div className="grid w-full grid-cols-1 items-center gap-12 md:grid-cols-2">
+              <motion.div
+                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, x: -60 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+              >
+                <span className="mb-4 block font-mono text-xs uppercase tracking-widest text-purple-400">
+                  ● AI CORE : ONLINE
+                </span>
+                <GlitchText
+                  text="Meet MocroBot"
+                  className="mb-4 block text-5xl font-black text-white"
+                />
+                <p className="mb-6 text-lg leading-relaxed text-gray-400">
+                  Your personal AI gaming assistant powered by Google Gemini.
+                  Ask anything — strategies, tips, team comp, game analysis.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {["Gemini AI", "Real-time", "Gaming Expert"].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-purple-500/40 px-3 py-1 font-mono text-xs text-purple-300"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+
+              <motion.div
+                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ opacity: 0, x: 60 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+              >
+                <OSWindow title="mocrobot://ai_assistant" color="#06b6d4">
+                  <MocroBotChat />
+                </OSWindow>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* ── SECTION 6 : FINAL CTA ────────────────────────── */}
+          <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-20 text-center">
+            <motion.div
+              className="pointer-events-none absolute inset-0"
+              animate={{
+                background: [
+                  "radial-gradient(circle at 30% 50%, rgba(124,58,237,0.2) 0%, transparent 60%)",
+                  "radial-gradient(circle at 70% 50%, rgba(6,182,212,0.2) 0%, transparent 60%)",
+                  "radial-gradient(circle at 50% 30%, rgba(168,85,247,0.2) 0%, transparent 60%)",
+                  "radial-gradient(circle at 30% 50%, rgba(124,58,237,0.2) 0%, transparent 60%)",
+                ],
+              }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            />
+
+            <div className="relative z-10">
+              <motion.div
+                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 60 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+              >
+                <span className="mb-6 block font-mono text-xs uppercase tracking-widest text-green-400">
+                  ● READY TO DEPLOY
+                </span>
+                <GlitchText
+                  text="Join the Universe"
+                  className="mb-6 block text-6xl font-black text-white md:text-8xl"
+                />
+                <p className="mx-auto mb-12 max-w-lg text-xl text-gray-400">
+                  10,000+ Moroccan gamers are already inside. Your squad is waiting.
+                </p>
+              </motion.div>
+
+              <motion.button
+                type="button"
+                whileInView={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, scale: 0.8 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3, type: "spring", stiffness: 150 }}
+                whileHover={{
+                  scale: 1.08,
+                  boxShadow:
+                    "0 0 80px rgba(168,85,247,0.9), 0 0 160px rgba(168,85,247,0.4)",
+                }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => navigate("/")}
+                className="relative overflow-hidden rounded-2xl px-16 py-6 text-xl font-black text-white"
+                style={{
+                  background:
+                    "linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #06b6d4 100%)",
+                  boxShadow: "0 0 50px rgba(168,85,247,0.6)",
+                }}
+              >
+                <motion.div
+                  className="pointer-events-none absolute inset-0 bg-white"
+                  animate={{ x: ["-100%", "200%"] }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    repeatDelay: 1,
+                  }}
+                  style={{ opacity: 0.08, skewX: -15 }}
+                />
+                🚀 Enter MocroVerse
+              </motion.button>
+
+              <motion.div
+                whileInView={{ opacity: 1 }}
+                initial={{ opacity: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.6 }}
+                className="mt-8 flex items-center justify-center gap-2 text-sm text-gray-600"
+              >
+                <div className="flex -space-x-2">
+                  {["BG", "YM", "AB", "KZ"].map((initials) => (
+                    <div
+                      key={initials}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-gray-900 bg-gradient-to-br from-purple-600 to-cyan-600 text-[10px] font-bold text-white"
+                    >
+                      {initials}
+                    </div>
+                  ))}
+                </div>
+                <span>+10,000 players already inside</span>
+              </motion.div>
+            </div>
+          </section>
+        </motion.div>
+      )}
     </div>
   );
 }
