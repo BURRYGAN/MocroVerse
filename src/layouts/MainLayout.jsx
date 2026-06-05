@@ -132,11 +132,18 @@ export default function MainLayout() {
               isDiscover ? "w-full p-0" : "px-4 py-6 md:px-0"
             }`}
           >
-            <AnimatePresence mode="wait">
-              <PageTransition key={location.pathname}>
-                <Outlet />
-              </PageTransition>
-            </AnimatePresence>
+            {isDiscover ? (
+              // The 3D scene takes the page raw — a CSS `filter: blur` or
+              // `transform` from PageTransition would blur the WebGL canvas
+              // and reposition the `fixed`-positioned RocketLoader.
+              <Outlet />
+            ) : (
+              <AnimatePresence mode="wait">
+                <PageTransition key={location.pathname}>
+                  <Outlet />
+                </PageTransition>
+              </AnimatePresence>
+            )}
           </main>
 
           {!isDiscover && (
