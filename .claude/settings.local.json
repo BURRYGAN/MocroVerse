@@ -59,7 +59,11 @@
       "Bash(cmd //c dir public)",
       "Bash(curl -s -D - -o /dev/null --max-time 10 http://localhost:8000/storage/reels/2/5vn2wa2ej4OLorTVI2oiTrXCZGuqoE3kKGo6Mrjc.mp4)",
       "Read(//c/c/laragon/www/MocroVerse/backend/app/**)",
-      "Read(//c/c/laragon/www/MocroVerse/backend/app/Http/Controllers/**)"
+      "Read(//c/c/laragon/www/MocroVerse/backend/app/Http/Controllers/**)",
+      "Bash(mkdir -p ~/.claude/skills)",
+      "Bash(git clone *)",
+      "Bash(rm -rf ~/.claude/skills/ui-ux-pro-max-skill)",
+      "Read(//c/Users/user/.claude/skills/**)"
     ]
   }
 }
