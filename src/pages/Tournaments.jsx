@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 import api from "../services/api";
+
+const containerVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, x: -20 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.4 } },
+};
 import { getUser } from "../utils/auth";
 import { toast } from "../utils/toast";
 import { report } from "../utils/report";
@@ -933,19 +945,32 @@ export default function Tournaments() {
           </div>
         )}
 
-        {!loading &&
-          !error &&
-          filtered.map((t) => (
-            <TournamentCard
-              key={t.id}
-              tournament={t}
-              busy={busyId === t.id}
-              onJoin={onJoin}
-              onLeave={onLeave}
-              onStatus={onStatus}
-              onDelete={onDelete}
-            />
-          ))}
+        {!loading && !error && filtered.length > 0 && (
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            className="space-y-3"
+          >
+            {filtered.map((t) => (
+              <motion.div
+                key={t.id}
+                variants={itemVariants}
+                whileHover={{ scale: 1.01 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              >
+                <TournamentCard
+                  tournament={t}
+                  busy={busyId === t.id}
+                  onJoin={onJoin}
+                  onLeave={onLeave}
+                  onStatus={onStatus}
+                  onDelete={onDelete}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        )}
       </section>
 
       <CreateModal

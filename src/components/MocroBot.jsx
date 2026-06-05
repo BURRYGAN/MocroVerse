@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 import api from "../services/api";
 
 const QUICK_QUESTIONS = [
@@ -142,8 +144,11 @@ export default function MocroBot() {
       {/* Messages */}
       <div className="h-96 max-h-[60vh] space-y-3 overflow-y-auto bg-white/[0.02] p-4">
         {messages.map((m, i) => (
-          <div
+          <motion.div
             key={i}
+            initial={{ opacity: 0, scale: 0.8, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
             className={`flex items-end gap-2 ${
               m.role === "user" ? "justify-end" : "justify-start"
             }`}
@@ -169,7 +174,7 @@ export default function MocroBot() {
                 {m.time}
               </p>
             </div>
-          </div>
+          </motion.div>
         ))}
 
         {messages.length <= 1 && (

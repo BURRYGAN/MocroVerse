@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 import api from "../services/api";
 import { avatarFromProfile } from "../utils/media";
 import { toast } from "../utils/toast";
@@ -258,7 +260,13 @@ export default function UserProfile() {
         <div className="px-5 pb-6 md:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="-mt-12 flex items-end gap-4 sm:-mt-14">
-              <Avatar src={avatarFromProfile(p)} name={displayName} size="2xl" ring />
+              <motion.div
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
+              >
+                <Avatar src={avatarFromProfile(p)} name={displayName} size="2xl" ring />
+              </motion.div>
               <div className="pb-1">
                 <span className="chip border-cyan-500/30 text-cyan-200">
                   <IconSparkle className="h-3 w-3" />

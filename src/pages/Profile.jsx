@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 import api from "../services/api";
 import { getUser, setCachedAvatar } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
@@ -299,7 +301,12 @@ export default function Profile() {
         )}
         <div className="relative flex flex-col items-start gap-6 p-6 md:flex-row md:items-center md:p-8">
           {/* Avatar zone */}
-          <div className="relative">
+          <motion.div
+            className="relative"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
+          >
             <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 opacity-50 blur" />
             <div className="relative h-28 w-28 overflow-hidden rounded-full bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-500 shadow-inner shadow-black/40 ring-2 ring-white/10">
               {shownAvatar ? (
@@ -340,7 +347,7 @@ export default function Profile() {
               hidden
               onChange={(e) => pickFile(e.target.files?.[0])}
             />
-          </div>
+          </motion.div>
 
           <div className="min-w-0 flex-1">
             <span className="chip border-cyan-500/30 text-cyan-200">

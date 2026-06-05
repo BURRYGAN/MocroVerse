@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import PageTransition from "../components/PageTransition";
 import { useTranslation } from "react-i18next";
 import api from "../services/api";
 import { getUser } from "../utils/auth";
@@ -130,7 +132,11 @@ export default function MainLayout() {
               isDiscover ? "w-full p-0" : "px-4 py-6 md:px-0"
             }`}
           >
-            <Outlet />
+            <AnimatePresence mode="wait">
+              <PageTransition key={location.pathname}>
+                <Outlet />
+              </PageTransition>
+            </AnimatePresence>
           </main>
 
           {!isDiscover && (

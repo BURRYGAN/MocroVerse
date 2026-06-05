@@ -7,6 +7,8 @@ import useBadgeStore from "../store/badgeStore";
 import logo from "../assets/mocroverse_icon.svg";
 import Avatar from "./Avatar";
 import LanguageSwitcher from "./LanguageSwitcher";
+// eslint-disable-next-line no-unused-vars
+import { AnimatePresence, motion } from "framer-motion";
 import {
   IconBell,
   IconLogout,
@@ -198,11 +200,20 @@ export default function Navbar() {
             title="Notifications"
           >
             <IconBell className="h-4 w-4" />
-            {unread > 0 && (
-              <span className="absolute right-1.5 top-1.5 grid h-4 min-w-[16px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
-                {unread > 99 ? "99+" : unread}
-              </span>
-            )}
+            <AnimatePresence>
+              {unread > 0 && (
+                <motion.span
+                  key={unread}
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.5, opacity: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 15 }}
+                  className="absolute right-1.5 top-1.5 grid h-4 min-w-[16px] place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white"
+                >
+                  {unread > 99 ? "99+" : unread}
+                </motion.span>
+              )}
+            </AnimatePresence>
           </Link>
 
           <div className="relative" ref={menuRef}>

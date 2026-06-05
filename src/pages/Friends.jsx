@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 import api from "../services/api";
+
+const containerVariants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, x: -20 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.4 } },
+};
 import { getUser } from "../utils/auth";
 import { avatarFromProfile } from "../utils/media";
 import useBadgeStore from "../store/badgeStore";
@@ -289,15 +301,21 @@ export default function Friends() {
               </p>
             </div>
           ) : (
-            <ul className="space-y-2">
+            <motion.ul
+              variants={containerVariants}
+              initial="hidden"
+              animate="show"
+              className="space-y-2"
+            >
               {filteredFriends.map((row) => {
                 const peerId = otherUserId(row);
                 const peer = otherUser(row);
                 const peerName = peer?.name || `User ${peerId}`;
                 const peerAvatar = avatarFromProfile(peer?.profile);
                 return (
-                  <li
+                  <motion.li
                     key={row.id}
+                    variants={itemVariants}
                     className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition hover:border-white/10"
                   >
                     <Avatar
@@ -347,10 +365,10 @@ export default function Friends() {
                         Message
                       </button>
                     </div>
-                  </li>
+                  </motion.li>
                 );
               })}
-            </ul>
+            </motion.ul>
           )
         ) : pending.length === 0 ? (
           <div className="py-10 text-center">
@@ -363,7 +381,12 @@ export default function Friends() {
             </p>
           </div>
         ) : (
-          <ul className="space-y-2">
+          <motion.ul
+            variants={containerVariants}
+            initial="hidden"
+            animate="show"
+            className="space-y-2"
+          >
             {pending.map((row) => {
               const fromId = Number(row.sender_id);
               const sender = row.sender;
@@ -371,8 +394,9 @@ export default function Friends() {
               const senderAvatar = avatarFromProfile(sender?.profile);
               const busy = respondingId === row.id;
               return (
-                <li
+                <motion.li
                   key={row.id}
+                  variants={itemVariants}
                   className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition hover:border-white/10"
                 >
                   <Avatar
@@ -410,10 +434,10 @@ export default function Friends() {
                       {busy ? "…" : "Accept"}
                     </button>
                   </div>
-                </li>
+                </motion.li>
               );
             })}
-          </ul>
+          </motion.ul>
         )}
       </section>
 

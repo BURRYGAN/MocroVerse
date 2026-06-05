@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { getCachedAvatar, getUser, hasRole } from "../utils/auth";
 import useBadgeStore from "../store/badgeStore";
@@ -133,13 +135,20 @@ export default function Sidebar() {
                   className={({ isActive }) =>
                     `nav-item-flow group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                       isActive
-                        ? "active bg-gradient-to-r from-violet-600/20 via-fuchsia-500/10 to-transparent text-white ring-1 ring-inset ring-cyan-500/30"
+                        ? "text-white"
                         : "text-zinc-300 hover:bg-white/[0.04] hover:text-white"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
+                      {isActive && (
+                        <motion.div
+                          layoutId="sidebarActive"
+                          className="pointer-events-none absolute inset-0 rounded-xl border border-purple-500/40 bg-purple-500/20"
+                          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        />
+                      )}
                       <span
                         className={`grid h-7 w-7 place-items-center rounded-lg border transition ${
                           isActive
