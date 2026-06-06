@@ -1,12 +1,24 @@
 import { Canvas, useFrame } from "@react-three/fiber";
+import { Sparkles } from "@react-three/drei";
+import {
+  Bloom,
+  EffectComposer,
+  Vignette,
+} from "@react-three/postprocessing";
 import { useRef, useState } from "react";
 
 /**
- * Lightweight wireframe-shape backdrop for the Auth page. Stays tiny:
- *  - 9 primitives, no textures, no GLTF
- *  - meshBasicMaterial wireframe (no lighting calculations)
- *  - dpr clamped to 1.5, low-power GPU hint
- *  - cursor parallax on the camera for a subtle "alive" feel
+ * Cinematic auth-page backdrop:
+ *  - 9 wireframe primitives drift + rotate
+ *  - a glowing central crystal (icosahedron) anchors the composition
+ *    and reads as the brand's "core reactor"
+ *  - drei Sparkles scattered through the volume for twinkling depth
+ *  - postprocessing: Bloom on the emissive crystal/sparkles, vignette
+ *  - the camera leans toward the cursor AND slow-drifts on an ellipse
+ *    so the parallax never sits still
+ *
+ * Stays cheap-ish: meshBasicMaterial wireframe (no lighting),
+ * dpr capped to 1.5, low-power GPU hint, no GLTFs, no textures.
  */
 
 const PALETTE = [
@@ -29,8 +41,6 @@ function FloatingShape({ type, position, baseY, color, speed, scale }) {
       baseY + Math.sin(state.clock.elapsedTime * speed * 0.4) * 0.45;
   });
 
-  // Geometry is decided inline so it remains a direct JSX child of <mesh>
-  // (R3F attaches `geometry`/`material` only from immediate children).
   let geometry;
   if (type === "ico") {
     geometry = <icosahedronGeometry args={[1, 0]} />;
@@ -51,18 +61,60 @@ function FloatingShape({ type, position, baseY, color, speed, scale }) {
         color={color}
         wireframe
         transparent
-        opacity={0.55}
+        opacity={0.5}
       />
     </mesh>
   );
 }
 
-/** Camera follows the cursor a tiny bit for parallax depth. */
+/** The brand's "core reactor": a slowly rotating, breathing icosahedron
+ *  with strong emissive so Bloom picks it up. Wrapped in a faint glow
+ *  halo (a translucent sphere) that also breathes. */
+function CenterCrystal() {
+  const crystalRef = useRef(null);
+  const haloRef = useRef(null);
+
+  useFrame((state, delta) => {
+    if (crystalRef.current) {
+      crystalRef.current.rotation.y += delta * 0.35;
+      crystalRef.current.rotation.x += delta * 0.12;
+    }
+    if (haloRef.current) {
+      const pulse = Math.sin(state.clock.elapsedTime * 1.4) * 0.08 + 1;
+      haloRef.current.scale.setScalar(pulse * 2.4);
+    }
+  });
+
+  return (
+    <group position={[0, 0, -2]}>
+      <mesh ref={haloRef}>
+        <sphereGeometry args={[1, 24, 24]} />
+        <meshBasicMaterial color="#7c3aed" transparent opacity={0.07} />
+      </mesh>
+      <mesh ref={crystalRef} scale={1.4}>
+        <icosahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial
+          color="#c4b5fd"
+          emissive="#a855f7"
+          emissiveIntensity={1.8}
+          metalness={0.6}
+          roughness={0.15}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/** Camera leans toward the cursor and slow-drifts on an ellipse so the
+ *  parallax stays alive even when the user isn't moving the mouse. */
 function ParallaxCamera() {
   useFrame((state) => {
     const cam = state.camera;
-    cam.position.x += (state.mouse.x * 1.4 - cam.position.x) * 0.04;
-    cam.position.y += (state.mouse.y * 0.8 - cam.position.y) * 0.04;
+    const t = state.clock.elapsedTime;
+    const tx = Math.sin(t * 0.1) * 1.2 + state.mouse.x * 1.5;
+    const ty = Math.cos(t * 0.07) * 0.7 + state.mouse.y * 0.9;
+    cam.position.x += (tx - cam.position.x) * 0.04;
+    cam.position.y += (ty - cam.position.y) * 0.04;
     cam.lookAt(0, 0, 0);
   });
   return null;
@@ -71,7 +123,6 @@ function ParallaxCamera() {
 const TYPES = ["ico", "octa", "torus", "knot", "dodec"];
 
 function Scene() {
-  // Lazy useState — seeds Math.random once on mount and stays stable.
   const [shapes] = useState(() =>
     Array.from({ length: 9 }, (_, i) => {
       const baseY = (Math.random() - 0.5) * 8;
@@ -93,9 +144,19 @@ function Scene() {
 
   return (
     <>
-      <ambientLight intensity={0.4} />
-      <pointLight position={[10, 10, 10]} intensity={0.6} />
+      <ambientLight intensity={0.5} />
+      <pointLight position={[10, 10, 10]} intensity={0.7} color="#e879f9" />
+      <pointLight position={[-10, -5, 5]} intensity={0.45} color="#22d3ee" />
       <ParallaxCamera />
+      <CenterCrystal />
+      <Sparkles
+        count={60}
+        scale={[22, 14, 6]}
+        size={2}
+        speed={0.35}
+        opacity={0.7}
+        color="#e879f9"
+      />
       {shapes.map((s) => (
         <FloatingShape
           key={s.id}
@@ -124,6 +185,15 @@ export default function AuthScene3D() {
       style={{ background: "transparent" }}
     >
       <Scene />
+      <EffectComposer multisampling={0}>
+        <Bloom
+          intensity={0.95}
+          luminanceThreshold={0.2}
+          luminanceSmoothing={0.85}
+          radius={0.8}
+        />
+        <Vignette eskil={false} offset={0.22} darkness={0.55} />
+      </EffectComposer>
     </Canvas>
   );
 }

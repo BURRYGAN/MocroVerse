@@ -184,7 +184,7 @@ export default function Auth() {
             />
             <div>
               <h2 className="display-font text-base font-extrabold tracking-[0.22em]">
-                MOCRO<span className="text-gradient">VERSE</span>
+                <span className="holo-text">MOCROVERSE</span>
               </h2>
               <p className="-mt-0.5 text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-500">
                 Moroccan Gaming Network
@@ -197,7 +197,7 @@ export default function Auth() {
               <SparkleGlyph className="h-3 w-3" />
               The Moroccan gaming universe
             </span>
-            <h1 className="display-font mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight">
+            <h1 className="display-font glitch-hover mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight">
               Squad up.{" "}
               <span className="holo-text">Game on.</span>
             </h1>
