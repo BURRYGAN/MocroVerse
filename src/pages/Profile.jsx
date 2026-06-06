@@ -355,7 +355,7 @@ export default function Profile() {
               {roleLabel}
             </span>
             <h1 className="display-font mt-2 truncate text-3xl font-extrabold tracking-wide">
-              {displayName}
+              <span className="holo-text">{displayName}</span>
             </h1>
             <p className="text-sm text-zinc-400">{me?.email || "—"}</p>
             <div className="mt-3 flex flex-wrap gap-2">

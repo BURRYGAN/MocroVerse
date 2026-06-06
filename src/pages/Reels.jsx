@@ -1493,7 +1493,7 @@ export default function Reels() {
       <div className="flex items-center justify-between gap-3 border-b border-white/5 bg-ink-950/60 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2">
           <h1 className="display-font text-base font-extrabold tracking-[0.16em]">
-            REELS
+            <span className="holo-text">REELS</span>
           </h1>
           <span className="chip border-rose-400/30 text-rose-300">
             <IconVideo className="h-3 w-3" />

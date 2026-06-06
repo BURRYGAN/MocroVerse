@@ -273,7 +273,7 @@ export default function UserProfile() {
                   {roleLabel}
                 </span>
                 <h1 className="display-font mt-2 truncate text-2xl font-extrabold tracking-wide">
-                  {displayName}
+                  <span className="holo-text">{displayName}</span>
                 </h1>
                 {p.pseudo && (
                   <p className="text-sm text-zinc-400">{data.name}</p>

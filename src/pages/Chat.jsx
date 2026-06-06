@@ -873,9 +873,9 @@ export default function Chat() {
                   <div className="min-w-0">
                     <Link
                       to={`/users/${activePeerId}`}
-                      className="block truncate display-font text-base font-bold tracking-wide transition hover:text-violet-300"
+                      className="block truncate display-font text-base font-bold tracking-wide transition hover:opacity-80"
                     >
-                      {activeFriendLabel}
+                      <span className="holo-text">{activeFriendLabel}</span>
                     </Link>
                     <p className="truncate text-[11px] uppercase tracking-[0.14em] text-zinc-500">
                       Direct message &middot; ID #{activePeerId}

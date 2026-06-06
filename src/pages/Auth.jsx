@@ -196,7 +196,7 @@ export default function Auth() {
             </span>
             <h1 className="display-font mt-4 text-5xl font-extrabold leading-[1.05] tracking-tight">
               Squad up.{" "}
-              <span className="text-gradient">Game on.</span>
+              <span className="holo-text">Game on.</span>
             </h1>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
               Realtime chat, tournaments, clips, and LFG party codes — all in one
@@ -245,7 +245,7 @@ export default function Auth() {
                 }}
               />
             ) : (
-            <div className="panel-strong relative overflow-hidden p-6 sm:p-8">
+            <div className="panel-strong corner-brackets scan-lines relative overflow-hidden p-6 sm:p-8">
               <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" />
               <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-violet-600/20 blur-3xl" />
 
@@ -257,11 +257,11 @@ export default function Auth() {
                 <h1 className="display-font text-2xl font-extrabold tracking-wide sm:text-3xl">
                   {isLogin ? (
                     <>
-                      Welcome <span className="text-gradient">back</span>
+                      Welcome <span className="holo-text">back</span>
                     </>
                   ) : (
                     <>
-                      Join the <span className="text-gradient">arena</span>
+                      Join the <span className="holo-text">arena</span>
                     </>
                   )}
                 </h1>
