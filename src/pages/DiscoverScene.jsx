@@ -2,6 +2,33 @@ import { useState, useEffect, useRef } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+// Real Morocco geometry from Simplemaps (Free for Commercial Use; see header
+// in ma.svg). Vite's ?raw inlines the file as a string at build time so the
+// path data stays in the SVG source of truth and out of this file.
+import maSvgRaw from "../assets/ma.svg?raw";
+
+// Parse the 12 administrative regions once on module load.
+const MOROCCO_REGIONS = (() => {
+  const tagRe = /<path\b[^>]*>/g;
+  return (maSvgRaw.match(tagRe) || [])
+    .map((tag) => ({
+      id: (tag.match(/\bid="([^"]+)"/) || [])[1] || "",
+      name: (tag.match(/\bname="([^"]+)"/) || [])[1] || "",
+      d: (tag.match(/\bd="([^"]+)"/) || [])[1] || "",
+    }))
+    .filter((r) => r.d);
+})();
+
+const MOROCCO_CITIES = [
+  { name: "Casablanca", cx: 581.3, cy: 228.6, players: 3241 },
+  { name: "Rabat",      cx: 644.7, cy: 171.3, players: 1820 },
+  { name: "Fes",        cx: 725.4, cy: 173.0, players: 1200 },
+  { name: "Tangier",    cx: 692.1, cy:  98.1, players:  980 },
+  { name: "Marrakech",  cx: 531.2, cy: 318.7, players: 1540 },
+  { name: "Agadir",     cx: 457.4, cy: 508.6, players:  760 },
+  { name: "Meknes",     cx: 643.5, cy: 260.3, players:  520 },
+  { name: "Oujda",      cx: 850.8, cy: 191.3, players:  640 },
+];
 
 /* ── CONSTANTS ────────────────────────────────────────────────── */
 
@@ -318,141 +345,99 @@ function CountUp({ target, suffix }) {
 /* ── MOROCCO MAP ──────────────────────────────────────────────── */
 
 function MoroccoMap() {
-  // Stable border path shared between the fill stroke and the soft glow layer.
-  const borderPath = `M 48,5
-       L 55,5 L 60,6 L 65,8 L 67,11 L 65,14
-       L 62,15 L 60,17 L 58,20 L 57,23
-       L 60,24 L 63,23 L 66,24 L 68,27
-       L 67,30 L 65,32 L 63,34 L 62,37
-       L 60,39 L 58,40 L 55,41 L 53,43
-       L 52,46 L 51,50 L 50,55 L 49,60
-       L 48,65 L 47,70 L 46,75 L 45,80
-       L 44,85 L 43,90 L 42,95
-       L 22,95 L 20,90 L 19,85
-       L 18,78 L 17,70 L 16,62
-       L 15,54 L 15,47 L 16,42
-       L 17,38 L 18,34 L 19,30
-       L 20,26 L 20,22 L 21,18
-       L 23,14 L 26,11 L 29,9
-       L 33,7 L 38,6 L 43,5 L 48,5 Z`;
+  const [hovered, setHovered] = useState(null);
 
   return (
     <div className="relative mx-auto w-full max-w-2xl">
       <svg
-        viewBox="0 0 100 100"
+        viewBox="0 0 1000 1000"
         className="w-full"
         style={{ filter: "drop-shadow(0 0 20px rgba(124,58,237,0.4))" }}
+        xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Border fill */}
-        <path
-          d={borderPath}
-          fill="rgba(124,58,237,0.08)"
-          stroke="#7c3aed"
-          strokeWidth="0.8"
-          strokeLinejoin="round"
-        />
-        {/* Glow duplicate */}
-        <path
-          d={borderPath}
-          fill="none"
-          stroke="#a855f7"
-          strokeWidth="0.3"
-          opacity="0.4"
-        />
+        {/* Real 12 administrative region paths parsed from ma.svg */}
+        {MOROCCO_REGIONS.map((region) => {
+          const isHovered = hovered === region.id;
+          return (
+            <path
+              key={region.id || region.d.slice(0, 24)}
+              d={region.d}
+              fill={
+                isHovered
+                  ? "rgba(168,85,247,0.30)"
+                  : "rgba(124,58,237,0.12)"
+              }
+              stroke={isHovered ? "#e879f9" : "#7c3aed"}
+              strokeWidth="0.8"
+              strokeLinejoin="round"
+              style={{
+                cursor: "pointer",
+                transition: "fill 0.2s, stroke 0.2s",
+              }}
+              onMouseEnter={() => setHovered(region.id)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <title>{region.name}</title>
+            </path>
+          );
+        })}
 
-        {/* Atlantic coast */}
-        <path
-          d="M 20,22 L 18,30 L 17,38 L 16,48 L 15,58 L 16,68 L 18,78 L 20,88 L 22,95"
-          fill="none"
-          stroke="#06b6d4"
-          strokeWidth="0.6"
-          opacity="0.5"
-          strokeDasharray="1 2"
-        />
-        {/* Mediterranean coast */}
-        <path
-          d="M 28,9 L 33,7 L 38,6 L 43,5 L 48,5 L 53,5 L 58,6 L 63,8 L 67,11"
-          fill="none"
-          stroke="#06b6d4"
-          strokeWidth="0.6"
-          opacity="0.5"
-          strokeDasharray="1 2"
-        />
-
-        {/* Casablanca */}
-        <circle cx="22" cy="42" r="1.2" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="1.2;2.5;1.2" dur="2s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="22" cy="42" r="0.6" fill="#e879f9" />
-
-        {/* Rabat */}
-        <circle cx="20" cy="36" r="1" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="1;2;1" dur="2.3s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.3s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="20" cy="36" r="0.5" fill="#e879f9" />
-
-        {/* Fes */}
-        <circle cx="38" cy="28" r="1" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="1;2;1" dur="1.8s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="1.8s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="38" cy="28" r="0.5" fill="#e879f9" />
-
-        {/* Tangier */}
-        <circle cx="27" cy="10" r="1" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="1;2;1" dur="2.5s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.5s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="27" cy="10" r="0.5" fill="#e879f9" />
-
-        {/* Marrakech */}
-        <circle cx="30" cy="58" r="1" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="1;2;1" dur="2.1s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.1s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="30" cy="58" r="0.5" fill="#e879f9" />
-
-        {/* Agadir */}
-        <circle cx="20" cy="72" r="1" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="1;2;1" dur="2.7s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.7s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="20" cy="72" r="0.5" fill="#e879f9" />
-
-        {/* Meknes */}
-        <circle cx="33" cy="31" r="0.8" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="0.8;1.8;0.8" dur="3s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="3s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="33" cy="31" r="0.4" fill="#e879f9" />
-
-        {/* Oujda */}
-        <circle cx="60" cy="26" r="0.8" fill="#a855f7" opacity="0.9">
-          <animate attributeName="r" values="0.8;1.8;0.8" dur="2.2s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.2s" repeatCount="indefinite" />
-        </circle>
-        <circle cx="60" cy="26" r="0.4" fill="#e879f9" />
-
-        {/* Connection lines */}
-        <line x1="20" y1="36" x2="22" y2="42" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-        <line x1="22" y1="42" x2="30" y2="58" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-        <line x1="20" y1="36" x2="27" y2="10" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-        <line x1="27" y1="10" x2="33" y2="31" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-        <line x1="33" y1="31" x2="38" y2="28" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-        <line x1="38" y1="28" x2="60" y2="26" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-        <line x1="30" y1="58" x2="20" y2="72" stroke="#7c3aed" strokeWidth="0.3" opacity="0.5" strokeDasharray="1 2" />
-
-        {/* City labels */}
-        <text x="24" y="41" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Casablanca</text>
-        <text x="22" y="34" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Rabat</text>
-        <text x="40" y="27" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Fes</text>
-        <text x="29" y="9"  fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Tangier</text>
-        <text x="32" y="57" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Marrakech</text>
-        <text x="22" y="71" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Agadir</text>
-        <text x="35" y="30" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Meknes</text>
-        <text x="62" y="25" fill="#22d3ee" fontSize="2.5" fontFamily="monospace">Oujda</text>
+        {/* City pulse dots — positioned in the same 0 0 1000 1000 space */}
+        {MOROCCO_CITIES.map((city, i) => (
+          <g key={city.name}>
+            {/* Outer pulse ring */}
+            <circle
+              cx={city.cx}
+              cy={city.cy}
+              r="3"
+              fill="none"
+              stroke="#a855f7"
+              strokeWidth="0.8"
+              opacity="0.6"
+            >
+              <animate
+                attributeName="r"
+                values="3;18;3"
+                dur={`${2 + i * 0.3}s`}
+                repeatCount="indefinite"
+              />
+              <animate
+                attributeName="opacity"
+                values="0.8;0;0.8"
+                dur={`${2 + i * 0.3}s`}
+                repeatCount="indefinite"
+              />
+            </circle>
+            {/* Inner dot */}
+            <circle
+              cx={city.cx}
+              cy={city.cy}
+              r="3"
+              fill="#e879f9"
+              style={{ filter: "drop-shadow(0 0 4px #a855f7)" }}
+            />
+            {/* Labels */}
+            <text
+              x={city.cx + 5}
+              y={city.cy - 5}
+              fill="#22d3ee"
+              fontSize="14"
+              fontFamily="monospace"
+              fontWeight="bold"
+            >
+              {city.name}
+            </text>
+            <text
+              x={city.cx + 5}
+              y={city.cy + 10}
+              fill="#a855f7"
+              fontSize="11"
+              fontFamily="monospace"
+            >
+              {city.players.toLocaleString()} players
+            </text>
+          </g>
+        ))}
       </svg>
     </div>
   );
