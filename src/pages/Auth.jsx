@@ -4,6 +4,7 @@ import logo from "../assets/mocroverse_icon.svg";
 import api, { API_URL, setAuthToken } from "../services/api";
 import { refreshEchoAuth } from "../services/echo";
 import { passwordStrength } from "../utils/password";
+import AuthBackdrop from "../components/AuthBackdrop";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -164,6 +165,8 @@ export default function Auth() {
 
   return (
     <div className="relative flex min-h-screen overflow-hidden bg-ink-950 text-white">
+      {/* Floating wireframe geometry backdrop (lazy, prefers-reduced-motion safe) */}
+      <AuthBackdrop />
       {/* Ambient background */}
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.45]" />
       <div className="pointer-events-none absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full bg-violet-600/20 blur-3xl" />
