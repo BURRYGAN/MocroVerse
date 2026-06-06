@@ -4,7 +4,7 @@ import logo from "../assets/mocroverse_icon.svg";
 import api, { API_URL, setAuthToken } from "../services/api";
 import { refreshEchoAuth } from "../services/echo";
 import { passwordStrength } from "../utils/password";
-import AuthBackdrop from "../components/AuthBackdrop";
+import LoginBackground from "../components/LoginBackground";
 
 export default function Auth() {
   const [isLogin, setIsLogin] = useState(true);
@@ -164,17 +164,13 @@ export default function Auth() {
   };
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-ink-950 text-white">
-      {/* Floating wireframe geometry backdrop (lazy, prefers-reduced-motion safe) */}
-      <AuthBackdrop />
-      {/* Ambient background */}
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.45]" />
-      <div className="pointer-events-none absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full bg-violet-600/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[420px] w-[420px] rounded-full bg-cyan-500/20 blur-3xl" />
+    <div className="relative min-h-screen overflow-hidden bg-[#02020e] text-white">
+      {/* Gaming-arena 3D backdrop (lazy, prefers-reduced-motion safe, WebGL boundary) */}
+      <LoginBackground />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-stretch lg:grid-cols-[1.05fr_1fr]">
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col items-stretch justify-center gap-8 px-4 py-10 lg:flex-row lg:items-center lg:gap-12 lg:px-8">
         {/* Hero / brand side */}
-        <aside className="relative hidden flex-col justify-between px-12 py-12 lg:flex">
+        <aside className="relative hidden max-w-lg flex-col justify-center gap-10 lg:flex">
           <div className="flex items-center gap-3">
             <img
               src={logo}
@@ -220,7 +216,7 @@ export default function Auth() {
         </aside>
 
         {/* Form side */}
-        <main className="flex items-center justify-center px-4 py-10 sm:px-8 lg:px-12">
+        <main className="relative flex flex-1 items-center justify-center">
           {/* Mobile compact brand row */}
           <div className="absolute left-1/2 top-6 -translate-x-1/2 lg:hidden">
             <div className="flex items-center gap-2">
@@ -248,8 +244,16 @@ export default function Auth() {
                 }}
               />
             ) : (
-            <div className="panel-strong corner-brackets scan-lines relative overflow-hidden p-6 sm:p-8">
-              <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.35]" />
+            <div
+              className="relative overflow-hidden rounded-2xl border border-purple-500/20 p-6 sm:p-8"
+              style={{
+                background: "rgba(10,10,25,0.85)",
+                backdropFilter: "blur(20px)",
+                WebkitBackdropFilter: "blur(20px)",
+                boxShadow:
+                  "0 0 60px rgba(124,58,237,0.18), inset 0 0 60px rgba(124,58,237,0.04)",
+              }}
+            >
               <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-violet-600/20 blur-3xl" />
 
               <div className="relative">
@@ -475,6 +479,12 @@ export default function Auth() {
           </div>
         </main>
       </div>
+
+      {/* HUD corner brackets — frame the arena */}
+      <div className="pointer-events-none absolute left-4 top-4 z-10 h-8 w-8 border-l-2 border-t-2 border-purple-500/40" />
+      <div className="pointer-events-none absolute right-4 top-4 z-10 h-8 w-8 border-r-2 border-t-2 border-purple-500/40" />
+      <div className="pointer-events-none absolute bottom-4 left-4 z-10 h-8 w-8 border-b-2 border-l-2 border-cyan-500/40" />
+      <div className="pointer-events-none absolute bottom-4 right-4 z-10 h-8 w-8 border-b-2 border-r-2 border-cyan-500/40" />
     </div>
   );
 }
