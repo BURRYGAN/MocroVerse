@@ -292,6 +292,9 @@ export default function Friends() {
         ) : tab === "friends" ? (
           filteredFriends.length === 0 ? (
             <div className="py-10 text-center">
+              <div className="mb-4 flex justify-center">
+                <span className="hud-chip">Squad // Empty</span>
+              </div>
               <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
                 <IconUsers className="h-5 w-5 text-zinc-400" />
               </div>
@@ -372,6 +375,9 @@ export default function Friends() {
           )
         ) : pending.length === 0 ? (
           <div className="py-10 text-center">
+            <div className="mb-4 flex justify-center">
+              <span className="hud-chip">Inbox // Clear</span>
+            </div>
             <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
               <IconUsers className="h-5 w-5 text-zinc-400" />
             </div>

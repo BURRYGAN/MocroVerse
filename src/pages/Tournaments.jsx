@@ -926,6 +926,9 @@ export default function Tournaments() {
 
         {!loading && !error && filtered.length === 0 && (
           <div className="panel p-8 text-center">
+            <div className="mb-4 flex justify-center">
+              <span className="hud-chip">Brackets // Empty</span>
+            </div>
             <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
               <IconTrophy className="h-5 w-5 text-zinc-400" />
             </div>
