@@ -112,19 +112,16 @@ export default function Home() {
 
   return (
     <div className="w-full space-y-6">
-      <section className="panel-strong relative overflow-hidden p-6 md:p-8">
+      <section className="panel-strong corner-brackets scan-lines data-stream relative overflow-hidden p-6 md:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-violet-600/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-cyan-500/20 blur-3xl" />
 
         <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
-            <span className="chip border-cyan-500/30 text-cyan-200">
-              <IconSparkle className="h-3 w-3" />
-              Welcome back
-            </span>
-            <h1 className="display-font mt-3 text-3xl font-extrabold leading-tight tracking-wide md:text-4xl">
-              {t("home.welcome")}, <span className="text-gradient">{displayName}</span>
+            <span className="hud-chip">Mission Control // Online</span>
+            <h1 className="display-font glitch-hover mt-3 text-3xl font-extrabold leading-tight tracking-wide md:text-4xl">
+              {t("home.welcome")}, <span className="holo-text">{displayName}</span>
             </h1>
             <p className="mt-1 max-w-md text-sm text-zinc-400">
               {loading

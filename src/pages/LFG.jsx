@@ -775,7 +775,7 @@ export default function LFG() {
 
   return (
     <div className="w-full space-y-5">
-      <section className="panel-strong relative overflow-hidden p-6 md:p-8">
+      <section className="panel-strong corner-brackets scan-lines relative overflow-hidden p-6 md:p-8">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-violet-600/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-cyan-500/20 blur-3xl" />

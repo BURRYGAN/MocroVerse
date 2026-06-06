@@ -172,7 +172,7 @@ export default function Notifications() {
 
   return (
     <div className="w-full space-y-6">
-      <section className="panel-strong relative overflow-hidden p-6">
+      <section className="panel-strong corner-brackets scan-lines relative overflow-hidden p-6">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.4]" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-violet-600/30 blur-3xl" />
         <div className="relative flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">

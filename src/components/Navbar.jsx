@@ -18,6 +18,32 @@ import {
   IconUser,
 } from "./Icon";
 
+/** Real-time HUD clock — drops a sci-fi terminal feel into the top bar. */
+function HUDClock() {
+  const [time, setTime] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const pad = (n) => String(n).padStart(2, "0");
+  const hh = pad(time.getHours());
+  const mm = pad(time.getMinutes());
+  const ss = pad(time.getSeconds());
+  return (
+    <div
+      className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] tabular-nums text-cyan-300 lg:flex"
+      title="System time"
+    >
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400/60" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-300" />
+      </span>
+      <span className="font-bold">{hh}:{mm}</span>
+      <span className="text-cyan-300/55">:{ss}</span>
+    </div>
+  );
+}
+
 export default function Navbar() {
   const navigate = useNavigate();
   const user = getUser();
@@ -113,7 +139,7 @@ export default function Navbar() {
           <img src={logo} alt="MocroVerse" className="h-14 w-14" />
           <div className="hidden sm:flex flex-col justify-center">
             <h1 className="display-font text-lg font-extrabold tracking-wider">
-              MOCRO<span className="text-gradient">VERSE</span>
+              <span className="holo-text">MOCROVERSE</span>
             </h1>
             <p className="-mt-0.5 text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-500">
               Moroccan Gaming Network
@@ -135,6 +161,7 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <HUDClock />
           <LanguageSwitcher compact={true} />
 
           {/* Quick create */}

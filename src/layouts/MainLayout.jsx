@@ -117,7 +117,23 @@ export default function MainLayout() {
 
   return (
     <div className="relative min-h-screen bg-app text-zinc-100">
-      <div className="pointer-events-none fixed inset-0 bg-grid opacity-[0.6]" />
+      <div className="pointer-events-none fixed inset-0 bg-grid opacity-[0.6] ambient-pulse" />
+      {/* Faint CRT scanlines wash for the HUD feel. */}
+      <div
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            "repeating-linear-gradient(to bottom, transparent, transparent 3px, rgba(168,85,247,0.015) 3px, rgba(168,85,247,0.015) 4px)",
+        }}
+      />
+      {/* Cinematic vignette so the chrome reads as a console screen. */}
+      <div
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)",
+        }}
+      />
       <div className="pointer-events-none fixed -top-40 -left-32 h-96 w-96 rounded-full bg-violet-600/15 blur-3xl" />
       <div className="pointer-events-none fixed -bottom-40 -right-32 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
 

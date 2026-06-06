@@ -334,6 +334,164 @@ body {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Sci-fi HUD utilities — corner brackets, scanlines, holographic text,      */
+/*  data-stream pulses, kicker chips, glitch hover. Unlayered so they reliably */
+/*  win over Tailwind utilities when stacked on the same element.             */
+/* -------------------------------------------------------------------------- */
+
+/* Four L-shaped corner brackets drawn with 8 small background-gradient
+   slices — no extra markup needed. Inset 8px so they float just inside
+   a rounded panel's edge. Colour inherits from `currentColor` on ::before. */
+.corner-brackets {
+  position: relative;
+}
+.corner-brackets::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  color: rgba(168, 85, 247, 0.75);
+  background:
+    linear-gradient(to right, currentColor 14px, transparent 14px)  top left    / 14px 1.5px no-repeat,
+    linear-gradient(to bottom, currentColor 14px, transparent 14px) top left    / 1.5px 14px no-repeat,
+    linear-gradient(to left, currentColor 14px, transparent 14px)   top right   / 14px 1.5px no-repeat,
+    linear-gradient(to bottom, currentColor 14px, transparent 14px) top right   / 1.5px 14px no-repeat,
+    linear-gradient(to right, currentColor 14px, transparent 14px)  bottom left / 14px 1.5px no-repeat,
+    linear-gradient(to top, currentColor 14px, transparent 14px)    bottom left / 1.5px 14px no-repeat,
+    linear-gradient(to left, currentColor 14px, transparent 14px)   bottom right/ 14px 1.5px no-repeat,
+    linear-gradient(to top, currentColor 14px, transparent 14px)    bottom right/ 1.5px 14px no-repeat;
+  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.45));
+  transition: filter 0.25s ease;
+  z-index: 1;
+}
+.corner-brackets:hover::before {
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85));
+}
+.corner-brackets-cyan::before {
+  color: rgba(6, 182, 212, 0.8);
+  filter: drop-shadow(0 0 4px rgba(6, 182, 212, 0.45));
+}
+
+/* Subtle CRT-style scanlines overlay (sits above content at 2% opacity,
+   barely perceptible but adds the holographic feel). */
+.scan-lines {
+  position: relative;
+}
+.scan-lines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.02) 2px,
+    rgba(255, 255, 255, 0.02) 3px
+  );
+  border-radius: inherit;
+  z-index: 1;
+}
+
+/* Holographic text — gradient sweeps across the glyphs forever. */
+@keyframes holoShimmer {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.holo-text {
+  background: linear-gradient(
+    90deg,
+    #c4b5fd 0%,
+    #f0abfc 25%,
+    #67e8f9 50%,
+    #c4b5fd 75%,
+    #f0abfc 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: holoShimmer 5s linear infinite;
+}
+
+/* A 2px-wide downward pulse you can drop on any container that has
+   position: relative + overflow-hidden — pure "data flow" accent. */
+@keyframes dataStream {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+.data-stream::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 2px;
+  height: 30%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(168, 85, 247, 0.9) 50%,
+    transparent
+  );
+  animation: dataStream 3.2s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* HUD kicker chip — small status badge with a pulsing dot. */
+@keyframes hudDot {
+  from { opacity: 0.55; }
+  to   { opacity: 1; }
+}
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  background: rgba(168, 85, 247, 0.08);
+  border-radius: 9999px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: rgb(216, 180, 254);
+}
+.hud-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(34, 211, 238);
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.9);
+  animation: hudDot 1.6s ease-in-out infinite alternate;
+}
+
+/* Periodic colour-fringe glitch on hover. */
+@keyframes glitchFringe {
+  0%, 100% { transform: translate(0); filter: none; }
+  20%      { transform: translate(-1px, 0); filter: drop-shadow(2px 0 rgba(232,121,249,0.7)) drop-shadow(-2px 0 rgba(34,211,238,0.7)); }
+  40%      { transform: translate(1px, 0);  filter: drop-shadow(-2px 0 rgba(232,121,249,0.7)) drop-shadow(2px 0 rgba(34,211,238,0.7)); }
+  60%      { transform: translate(0); filter: none; }
+}
+.glitch-hover:hover {
+  animation: glitchFringe 0.4s steps(4, end);
+}
+
+/* Slow global pulse for the ambient grid layer. */
+@keyframes ambientPulse {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 0.85; }
+}
+.ambient-pulse {
+  animation: ambientPulse 7s ease-in-out infinite;
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Sidebar nav — flowing neon gradient on hover / active                     */
 /* -------------------------------------------------------------------------- */
 /* Two-keyframe animations driven with `alternate` so the motion eases
