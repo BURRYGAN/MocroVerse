@@ -13,6 +13,7 @@ import Toaster from "../components/Toast";
 import Reporter from "../components/Reporter";
 import BadgePoller from "../components/BadgePoller";
 import MocroBot from "../components/MocroBot";
+import LoginBackground from "../components/LoginBackground";
 import {
   IconBell,
   IconCrosshair,
@@ -117,6 +118,9 @@ export default function MainLayout() {
 
   return (
     <div className="relative min-h-screen bg-app text-zinc-100">
+      {/* Global spiral-galaxy backdrop — fixed inset-0 z-0. Skipped on
+       *  /discover, which renders its own full-screen 3D scene. */}
+      {!isDiscover && <LoginBackground />}
       <div className="pointer-events-none fixed inset-0 bg-grid opacity-[0.6] ambient-pulse" />
       {/* Faint CRT scanlines wash for the HUD feel. */}
       <div

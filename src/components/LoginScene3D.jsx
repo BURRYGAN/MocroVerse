@@ -152,6 +152,7 @@ function Galaxy() {
           vertexColors
           map={sprite}
           alphaMap={sprite}
+          opacity={0.6}
           depthWrite={false}
           transparent
           blending={THREE.AdditiveBlending}
