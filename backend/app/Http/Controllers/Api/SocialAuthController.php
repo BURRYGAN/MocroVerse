@@ -50,6 +50,50 @@ class SocialAuthController extends Controller
         return $this->loginOrCreate($socialUser, 'google');
     }
 
+    /**
+     * GitHub OAuth — `user:email` scope so we always get the primary verified
+     * email. GitHub returns it on the user payload via Socialite's getEmail().
+     */
+    public function redirectToGithub()
+    {
+        return Socialite::driver('github')
+            ->stateless()
+            ->scopes(['user:email'])
+            ->redirect();
+    }
+
+    public function handleGithubCallback(): RedirectResponse
+    {
+        try {
+            $socialUser = Socialite::driver('github')->stateless()->user();
+        } catch (Throwable $e) {
+            return $this->failureRedirect();
+        }
+        return $this->loginOrCreate($socialUser, 'github');
+    }
+
+    /**
+     * Steam OpenID — Steam doesn't return an email. We can't reuse
+     * loginOrCreate() (which keys on email), so we route through a
+     * Steam-specific helper that keys on the Steam ID and synthesises an
+     * `<steamid>@steam.mocroverse.local` email so the User row stays
+     * well-formed without colliding with real provider emails.
+     */
+    public function redirectToSteam()
+    {
+        return Socialite::driver('steam')->redirect();
+    }
+
+    public function handleSteamCallback(): RedirectResponse
+    {
+        try {
+            $socialUser = Socialite::driver('steam')->user();
+        } catch (Throwable $e) {
+            return $this->failureRedirect();
+        }
+        return $this->loginOrCreateBySteam($socialUser);
+    }
+
     private function loginOrCreate(SocialiteUser $socialUser, string $provider): RedirectResponse
     {
         $email = $socialUser->getEmail();
@@ -90,6 +134,54 @@ class SocialAuthController extends Controller
         // Mint a Sanctum token for this device/session.
         $token = $user->createToken("oauth-{$provider}")->plainTextToken;
 
+        $user->load('profile');
+
+        return $this->successRedirect($token, $user);
+    }
+
+    /**
+     * Steam variant of loginOrCreate. Steam doesn't expose an email, so we
+     * key on the SteamID (the only stable identifier) and synthesise an
+     * email of the form <steamid>@steam.mocroverse.local. Subsequent
+     * Steam sign-ins resolve the same User row via that synthesised email.
+     */
+    private function loginOrCreateBySteam(SocialiteUser $socialUser): RedirectResponse
+    {
+        $steamId = $socialUser->getId();
+        if (! $steamId) {
+            return $this->failureRedirect();
+        }
+
+        $syntheticEmail = "{$steamId}@steam.mocroverse.local";
+        $user = User::where('email', $syntheticEmail)->first();
+
+        if (! $user) {
+            $user = User::create([
+                'name' => $socialUser->getNickname()
+                    ?: $socialUser->getName()
+                    ?: "steam-{$steamId}",
+                'email' => $syntheticEmail,
+                'password' => Hash::make(Str::random(40)),
+                'role' => 'user',
+                // Steam has authenticated this user via OpenID — trust it.
+                'is_verified' => true,
+            ]);
+        } elseif (! $user->is_verified) {
+            $user->forceFill(['is_verified' => true, 'verification_token' => null])->save();
+        }
+
+        $profile = Profile::firstOrNew(['user_id' => $user->id]);
+        if (! $profile->exists) {
+            $profile->pseudo = $socialUser->getNickname()
+                ?: $socialUser->getName()
+                ?: "steam-{$steamId}";
+            if ($socialUser->getAvatar()) {
+                $profile->avatar = $socialUser->getAvatar();
+            }
+            $profile->save();
+        }
+
+        $token = $user->createToken('oauth-steam')->plainTextToken;
         $user->load('profile');
 
         return $this->successRedirect($token, $user);

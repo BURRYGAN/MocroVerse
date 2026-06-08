@@ -29,5 +29,12 @@ return Application::configure(basePath: dirname(__DIR__))
             \SocialiteProviders\Discord\DiscordExtendSocialite::class,
             'handle',
         ]);
+        // socialiteproviders/steam — registers the `steam` driver with the
+        // Socialite Manager so `Socialite::driver('steam')` resolves. GitHub
+        // is built into laravel/socialite and needs no extension here.
+        Event::listen(SocialiteWasCalled::class, [
+            \SocialiteProviders\Steam\SteamExtendSocialite::class,
+            'handle',
+        ]);
     })
     ->create();

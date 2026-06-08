@@ -40,7 +40,10 @@ const STATS = [
 /** Shown while the 3D bundle + rocket model download. */
 function RocketLoader() {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 overflow-hidden bg-[#03030a] text-white">
+    // data-theme="dark" locks the loader to dark variables — without it,
+    // `text-white` flips to dark navy in light mode and disappears against
+    // the hardcoded `bg-[#03030a]`.
+    <div data-theme="dark" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 overflow-hidden bg-[#03030a] text-white">
       {/* Ambient backdrop */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -117,7 +120,8 @@ const featureVariants = {
 /** Accessible / no-WebGL fallback — full landing page, no 3D required. */
 function StaticFallback() {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#05050f] text-white">
+    // Static fallback (no-WebGL / reduced-motion) — also locked to dark.
+    <div data-theme="dark" className="relative min-h-screen overflow-hidden bg-[#05050f] text-white">
       {/* Ambient backdrop (gradients first, grid on top so the grid stays crisp) */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -153,10 +157,10 @@ function StaticFallback() {
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="mt-5 text-5xl font-black leading-[1.05] tracking-tight md:text-7xl"
+          transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.46, 0.45, 0.94] }}
+          className="mt-5 font-gaming text-5xl leading-[1.05] tracking-tight md:text-7xl"
         >
-          <span className="bg-gradient-to-r from-purple-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[#7C3AED] via-[#A78BFA] to-[#F43F5E] bg-clip-text text-transparent">
             MOCROVERSE
           </span>
         </motion.h1>
@@ -179,11 +183,11 @@ function StaticFallback() {
         >
           <Link
             to="/"
-            className="group relative inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-cyan-500 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:opacity-95 active:translate-y-px"
-            style={{ boxShadow: "0 0 35px rgba(124,58,237,0.55)" }}
+            className="group relative inline-flex items-center gap-2 rounded-2xl bg-[#F43F5E] px-7 py-3.5 font-gaming text-sm uppercase tracking-[0.18em] text-white outline-none transition duration-200 hover:bg-[#FB5471] focus-visible:ring-2 focus-visible:ring-[#A78BFA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05050f] active:translate-y-px"
+            style={{ boxShadow: "0 0 35px rgba(244, 63, 94, 0.55)" }}
           >
             <span>Enter MocroVerse</span>
-            <span className="transition-transform group-hover:translate-x-0.5">→</span>
+            <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
           </Link>
           <a
             href="#features"
@@ -282,17 +286,17 @@ function StaticFallback() {
           transition={{ duration: 0.55 }}
           className="mt-16 flex flex-col items-center gap-4 rounded-3xl border border-white/10 bg-gradient-to-br from-purple-600/10 via-fuchsia-600/10 to-cyan-500/10 p-8 text-center backdrop-blur md:p-10"
         >
-          <h3 className="text-2xl font-black md:text-3xl">Ready to queue up?</h3>
+          <h3 className="font-gaming text-2xl tracking-tight md:text-3xl">Ready to queue up?</h3>
           <p className="max-w-md text-sm text-gray-300">
             Your squad is waiting. Jump in, claim a tag, and start climbing.
           </p>
           <Link
             to="/"
-            className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-cyan-500 px-8 py-4 text-base font-bold uppercase tracking-[0.16em] text-white transition hover:opacity-95"
-            style={{ boxShadow: "0 0 40px rgba(124,58,237,0.6)" }}
+            className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#A78BFA] to-[#F43F5E] px-8 py-4 font-gaming text-base uppercase tracking-[0.16em] text-white outline-none transition duration-200 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-[#A78BFA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#05050f]"
+            style={{ boxShadow: "0 0 40px rgba(124, 58, 237, 0.6)" }}
           >
             Enter MocroVerse
-            <span className="transition-transform group-hover:translate-x-1">→</span>
+            <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
           </Link>
         </motion.div>
       </section>

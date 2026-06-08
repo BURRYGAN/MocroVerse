@@ -2,6 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+/* --------------------------- Premium polish utilities ---------------------- *
+ * Skill-driven: ui-ux-pro-max "Skeuomorphism" + "Minimalist Monochrome" both  *
+ * call out subtle texture overlays as a premium signal. We render a 1% grain  *
+ * as an SVG turbulence baked into a data URI — zero network cost, always on   *
+ * top, pointer-events:none so it never intercepts clicks.                     */
+.bg-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");
+  background-size: 160px 160px;
+}
+/* Full-bleed hairline divider for between premium sections. */
+.divider-hairline {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(124, 58, 237, 0.18) 25%,
+    rgba(167, 139, 250, 0.32) 50%,
+    rgba(244, 63, 94, 0.18) 75%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
 /* ----------------------------- Leaflet overrides --------------------------- */
 .leaflet-container {
   background: #05070d;
@@ -137,6 +159,13 @@
   --ink-700: 26 31 46;
   --ink-600: 37 43 61;
 
+  /* Elevation tokens — dark variant: deeper drop shadows so cards lift
+     visibly against the near-black canvas. */
+  --elev-1: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --elev-2: 0 4px 10px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.20);
+  --elev-3: 0 12px 28px rgba(0, 0, 0, 0.40), 0 4px 10px rgba(0, 0, 0, 0.25);
+  --elev-4: 0 28px 60px rgba(0, 0, 0, 0.45), 0 10px 22px rgba(0, 0, 0, 0.30);
+
   --zinc-50: 250 250 250;
   --zinc-100: 244 244 245;
   --zinc-200: 228 228 231;
@@ -161,36 +190,54 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces become light. */
-  --ink-950: 237 240 246;
-  --ink-900: 255 255 255;
-  --ink-800: 244 246 250;
-  --ink-700: 232 235 242;
-  --ink-600: 218 222 232;
+  /* Premium warm-off-white palette per ui-ux-pro-max "SaaS Mobile         *
+   * (High-Tech Boutique)": `--bg #FAFAFA` warm canvas, `--card #FFFFFF`   *
+   * pure white surface, slate-toned text. Borders use slate-200 (#E2E8F0) *
+   * so cards read as discrete surfaces, not floating tints.               */
 
-  /* Neutral scale flips: zinc-100 = dark text, zinc-900 = light surface. */
-  --zinc-50: 24 24 27;
-  --zinc-100: 24 24 27;
-  --zinc-200: 39 39 42;
-  --zinc-300: 63 63 70;
-  --zinc-400: 90 90 99;
-  --zinc-500: 113 113 122;
-  --zinc-600: 150 150 159;
-  --zinc-700: 205 206 212;
-  --zinc-800: 226 227 232;
-  --zinc-900: 241 242 245;
-  --zinc-950: 248 249 251;
+  /* Ink scale = surface stack. Lower numbers darker (bg), higher = lighter
+     (interactive hover states). Mirror of the dark scale so component
+     code that says `bg-ink-950` continues to mean "deepest surface". */
+  --ink-950: 250 250 250;  /* #FAFAFA — app background */
+  --ink-900: 255 255 255;  /* card / surface */
+  --ink-800: 248 249 252;  /* subtle off-card */
+  --ink-700: 241 245 249;  /* hover surface (slate-100) */
+  --ink-600: 226 232 240;  /* border-strong (slate-200) */
 
-  /* `white` becomes dark-navy so `text-white`, `border-white/10`,
-     `bg-white/[0.04]` keep their "max-contrast / faint line / faint tint"
-     meaning. `black` becomes white so `bg-black/40` overlays go light.    */
-  --c-white: 17 21 31;
+  /* Neutral scale flips: low indices = dark TEXT, high indices = light SURFACE.
+     This way `text-zinc-200` (primary text) and `bg-zinc-800` (a subtle
+     surface tint) keep their semantic role across themes. */
+  --zinc-50:  15 23 42;    /* slate-900 — strongest text */
+  --zinc-100: 15 23 42;    /* slate-900 */
+  --zinc-200: 30 41 59;    /* slate-800 — primary body text */
+  --zinc-300: 51 65 85;    /* slate-700 — secondary text */
+  --zinc-400: 71 85 105;   /* slate-600 — tertiary text */
+  --zinc-500: 100 116 139; /* slate-500 — muted text */
+  --zinc-600: 148 163 184; /* slate-400 — disabled */
+  --zinc-700: 203 213 225; /* slate-300 — strong border */
+  --zinc-800: 226 232 240; /* slate-200 — fill / divider */
+  --zinc-900: 241 245 249; /* slate-100 — soft fill */
+  --zinc-950: 248 250 252; /* slate-50 — near white */
+
+  /* `white` flips to slate-900 so `text-white`, `bg-white/[0.04]`,
+     `border-white/10` keep their "max-contrast / faint tint / faint line"
+     meaning. `black` flips to white so `bg-black/40` overlays go light.   */
+  --c-white: 15 23 42;
   --c-black: 255 255 255;
 
-  --app-bg: 237 240 246;
+  --app-bg: 250 250 250;        /* #FAFAFA */
   --surface-panel: 255 255 255;
-  --scrollbar-from: 210 214 224;
-  --scrollbar-to: 226 229 238;
+  --scrollbar-from: 203 213 225; /* slate-300 */
+  --scrollbar-to: 226 232 240;   /* slate-200 */
+
+  /* Elevation tokens — light variant: soft, low-opacity slate shadows
+     per ui-ux-pro-max "SaaS Mobile" + "Dimensional Layering" (0.04–0.14
+     alpha range, layered shadow stack). These mirror the dark variant's
+     scale so component code using shadow-elev-* just works. */
+  --elev-1: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --elev-2: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --elev-3: 0 12px 28px rgba(15, 23, 42, 0.10), 0 4px 12px rgba(15, 23, 42, 0.06);
+  --elev-4: 0 28px 60px rgba(15, 23, 42, 0.14), 0 10px 22px rgba(15, 23, 42, 0.08);
 }
 
 html,
@@ -203,7 +250,298 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* -------------------------------------------------------------------------- *
+ *  LIGHT-MODE OVERRIDES                                                      *
+ *  The component classes below (.btn-*, .nav-item-flow, .panel, .bg-app,    *
+ *  .bg-grid, .corner-brackets, .scan-lines, .data-stream, .hud-chip) were   *
+ *  authored for a dark canvas — their neon glow shadows and high-opacity    *
+ *  brand tints look garish on light backgrounds. ui-ux-pro-max blessed      *
+ *  patterns for premium light surfaces ("SaaS Mobile (High-Tech Boutique)"  *
+ *  + "Dimensional Layering") prescribe soft elevation shadows in the        *
+ *  0.04–0.12 alpha range instead of bright glows. These overrides scope     *
+ *  the change to `[data-theme='light']` so the dark experience is unchanged.*
+ * -------------------------------------------------------------------------- */
+
+/* Restrained selection — purple at 18% over slate-900 text */
+[data-theme='light'] ::selection {
+  background: rgba(124, 58, 237, 0.18);
+  color: rgb(15, 23, 42);
+}
+
+/* Premium light canvas v2 — editorial watercolor approach.                *
+ * ui-ux-pro-max patterns: "Minimalism & Swiss Style" (grid-based, white  *
+ * space, mathematical spacing) layered with "Liquid Glass" (flowing,     *
+ * translucent, iridescent). Three large soft watercolor washes drift     *
+ * across a cool clean canvas; faint vertical hairlines give a "ruled     *
+ * editorial paper" texture. Distinctly different from the prior          *
+ * 4-corner brand mesh — calmer, more painterly, more premium-SaaS.       */
+[data-theme='light'] .bg-app {
+  /* Cleaner cool-white than the prior #FAFAFA — closer to Linear's      *
+   * `#FBFBFD` cool grey-white. Reads as "modern SaaS canvas" not       *
+   * "warm paper".                                                       */
+  background-color: #fbfbfd;
+  background-image:
+    /* 1. Top-left violet watercolor wash — wide, soft, off-screen */
+    radial-gradient(ellipse 110% 90% at 15% -10%, rgba(124,  58, 237, 0.11), transparent 55%),
+    /* 2. Bottom-right rose watercolor — wide, soft, off-screen */
+    radial-gradient(ellipse 100% 85% at 90% 105%, rgba(244,  63,  94, 0.09), transparent 55%),
+    /* 3. Mid soft cyan haze — adds cool atmospheric depth */
+    radial-gradient(ellipse  70% 55% at 50%  60%, rgba( 34, 211, 238, 0.05), transparent 65%),
+    /* 4. Faint vertical hairlines — "ruled paper" / editorial texture */
+    linear-gradient(90deg, rgba(15, 23, 42, 0.028) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    56px 100%;
+  background-position: 0 0;
+}
+/* Slow watercolor breathing — the three washes shift opacity in unison  *
+ * over 22s via filter saturation. Imperceptible as motion, gives the    *
+ * canvas a faint "alive" quality. Skipped under reduced-motion.         */
+@keyframes mvLightBgBreathe {
+  0%, 100% { filter: saturate(1.00) brightness(1.000); }
+  50%      { filter: saturate(1.12) brightness(1.008); }
+}
+[data-theme='light'] .bg-app {
+  animation: mvLightBgBreathe 22s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='light'] .bg-app {
+    animation: none;
+  }
+}
+
+/* Bg-grid: dial purple/cyan to slate so the grid hatches without
+   competing with content. */
+[data-theme='light'] .bg-grid {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+}
+
+/* Panels: proper elevation shadow (skill's elev-1+elev-2 stack) instead of
+   the dark-mode inner highlight + faint inset shadow. */
+[data-theme='light'] .panel {
+  background-color: rgb(var(--surface-panel));
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+[data-theme='light'] .panel-strong {
+  background-color: rgb(var(--surface-panel));
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 4px 6px rgba(15, 23, 42, 0.04),
+    0 2px 4px rgba(15, 23, 42, 0.06);
+}
+
+/* Buttons: soft purple drop-shadow instead of pulsing neon glow. */
+[data-theme='light'] .btn-primary {
+  box-shadow:
+    0 2px 4px rgba(124, 58, 237, 0.16),
+    0 4px 12px rgba(124, 58, 237, 0.22);
+}
+[data-theme='light'] .btn-primary:hover {
+  box-shadow:
+    0 4px 10px rgba(124, 58, 237, 0.24),
+    0 6px 20px rgba(124, 58, 237, 0.30);
+}
+[data-theme='light'] .btn-ghost {
+  background-color: rgb(var(--surface-panel));
+  border-color: rgba(15, 23, 42, 0.10);
+  color: rgb(30, 41, 59);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 1px 3px rgba(15, 23, 42, 0.06);
+}
+[data-theme='light'] .btn-ghost:hover {
+  background-color: rgb(241, 245, 249);
+  border-color: rgba(124, 58, 237, 0.30);
+  box-shadow:
+    0 2px 6px rgba(124, 58, 237, 0.12),
+    0 4px 12px rgba(124, 58, 237, 0.16);
+}
+[data-theme='light'] .btn-neon {
+  box-shadow:
+    0 2px 4px rgba(124, 58, 237, 0.16),
+    0 4px 12px rgba(124, 58, 237, 0.22);
+}
+[data-theme='light'] .btn-neon:hover {
+  box-shadow:
+    0 4px 10px rgba(124, 58, 237, 0.24),
+    0 6px 20px rgba(124, 58, 237, 0.30);
+  transform: translateY(-1px);
+}
+
+/* Sidebar nav: kill the infinite neon-pulse animation in light, swap for
+   a quiet violet tint hover/active. ui-ux-pro-max "Continuous Animation"
+   rule explicitly forbids infinite decorative motion. */
+[data-theme='light'] .nav-item-flow:hover {
+  animation: none;
+  background-color: rgba(124, 58, 237, 0.06);
+  border-color: rgba(124, 58, 237, 0.20);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+[data-theme='light'] .nav-item-flow:hover::before {
+  opacity: 0;
+  animation: none;
+}
+[data-theme='light'] .nav-item-flow:hover svg,
+[data-theme='light'] .nav-item-flow:hover .nav-icon {
+  filter: none;
+  color: rgb(124, 58, 237);
+}
+[data-theme='light'] .nav-item-flow:hover .nav-label {
+  background: none;
+  -webkit-background-clip: initial;
+  -webkit-text-fill-color: rgb(124, 58, 237);
+  background-clip: initial;
+  color: rgb(124, 58, 237);
+}
+[data-theme='light'] .nav-item-flow.active {
+  background-color: rgba(124, 58, 237, 0.08);
+  border-color: rgba(124, 58, 237, 0.30);
+  box-shadow:
+    0 1px 3px rgba(124, 58, 237, 0.10),
+    inset 0 0 0 1px rgba(124, 58, 237, 0.08);
+}
+[data-theme='light'] .nav-item-flow.active::before {
+  opacity: 0;
+  animation: none;
+}
+
+/* Corner brackets: switch to slate-700 in light so the L-marks read as
+   refined detail, not glowing neon. */
+[data-theme='light'] .corner-brackets::before {
+  color: rgba(15, 23, 42, 0.55);
+  filter: none;
+}
+[data-theme='light'] .corner-brackets:hover::before {
+  filter: drop-shadow(0 0 4px rgba(124, 58, 237, 0.35));
+}
+[data-theme='light'] .corner-brackets-cyan::before {
+  color: rgba(15, 23, 42, 0.45);
+  filter: none;
+}
+
+/* Scanlines: barely-there in light so they don't look like CRT artifact. */
+[data-theme='light'] .scan-lines::after {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(15, 23, 42, 0.025) 2px,
+    rgba(15, 23, 42, 0.025) 3px
+  );
+}
+
+/* Data-stream: kill in light — looks out of place on a clean surface. */
+[data-theme='light'] .data-stream::before {
+  display: none;
+}
+
+/* HUD chip: purple tonal container, no glow. */
+[data-theme='light'] .hud-chip {
+  border-color: rgba(124, 58, 237, 0.30);
+  background: rgba(124, 58, 237, 0.08);
+  color: rgb(91, 33, 182); /* violet-800 */
+}
+[data-theme='light'] .hud-chip::before {
+  background: rgb(14, 165, 233); /* sky-500 */
+  box-shadow: none;
+  animation: none;
+}
+
+/* Ambient pulse: skip in light — the background is already calm. */
+[data-theme='light'] .ambient-pulse {
+  animation: none;
+  opacity: 0.7;
+}
+
+/* Holo text: in light, keep the gradient but tone the colours to be
+   readable rather than candy-bright. */
+[data-theme='light'] .holo-text {
+  background: linear-gradient(
+    90deg,
+    #6d28d9 0%,
+    #c026d3 25%,
+    #0284c7 50%,
+    #6d28d9 75%,
+    #c026d3 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Brand-gradient backgrounds: a quieter rendition in light so cards
+   that use `bg-brand-gradient` don't feel like Vegas. */
+[data-theme='light'] .bg-brand-gradient {
+  background: linear-gradient(
+    135deg,
+    rgb(124, 58, 237) 0%,
+    rgb(167, 139, 250) 50%,
+    rgb(244, 63, 94) 100%
+  );
+}
+
+/* Premium chip — `.chip` from @layer components inherits `border-white/10
+   bg-white/[0.04]` which in light becomes a near-invisible slate tint.
+   Bump it to a proper light pill: white surface, soft slate border, faint
+   shadow. Stays a chip; reads as deliberate. */
+[data-theme='light'] .chip {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  color: rgb(51, 65, 85); /* slate-700 */
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Keyboard key chip — same fix as .chip, plus a slate ring-bottom for
+   the classic "key cap" affordance. */
+[data-theme='light'] .kbd {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.10);
+  color: rgb(51, 65, 85);
+  box-shadow:
+    0 1px 0 rgba(15, 23, 42, 0.08),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+}
+
+/* Section heading eyebrows — `text-zinc-500` already resolves to slate-500
+   in light, which is the right tone. No override needed, kept here as a
+   note: if a future eyebrow uses raw `text-zinc-600` it'll be too faint
+   on the warm-white canvas — switch it to `text-zinc-500` or the
+   section-heading utility. */
+
+/* App-grain overlay — the SVG turbulence is white-on-transparent and uses
+   `mix-blend-mode: overlay`, which produces an unflattering "stippled"
+   look on the warm canvas. Switch the blend mode to multiply with reduced
+   opacity in light so the grain reads as paper texture, not a TV signal. */
+[data-theme='light'] .bg-grain {
+  /* Re-bake the SVG noise with dark ink instead of white, so multiply
+     blending against white produces a subtle texture. */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/></svg>");
+}
+
+/* Hairline divider — purple→rose at moderate opacity reads loud on white.
+   Quieter slate-based wash with the brand tints lifted only at the
+   midpoint, so it still carries colour without looking neon. */
+[data-theme='light'] .divider-hairline {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.06) 25%,
+    rgba(124, 58, 237, 0.24) 50%,
+    rgba(15, 23, 42, 0.06) 75%,
+    transparent 100%
+  );
 }
 
 * {

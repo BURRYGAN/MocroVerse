@@ -164,7 +164,10 @@ export default function Auth() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#02020e] text-white">
+    // data-theme="dark" — the auth experience is cinematic (3D login scene,
+    // dark gradient backdrop). Force the dark theme scope so `text-white`
+    // stays real white even when the global theme is light.
+    <div data-theme="dark" className="relative min-h-screen overflow-hidden bg-[#02020e] text-white">
       {/* Gaming-arena 3D backdrop (lazy, prefers-reduced-motion safe, WebGL boundary) */}
       <LoginBackground />
 
@@ -454,6 +457,26 @@ export default function Auth() {
                     <GoogleLogo className="h-5 w-5" />
                     Google
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={() => beginOAuth("github")}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold tracking-wide text-white shadow-[0_0_25px_rgba(36,41,46,0.35)] transition hover:opacity-95 active:translate-y-px"
+                    style={{ backgroundColor: "#24292e" }}
+                  >
+                    <GithubLogo className="h-5 w-5" />
+                    GitHub
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => beginOAuth("steam")}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold tracking-wide text-white shadow-[0_0_25px_rgba(27,40,56,0.45)] transition hover:opacity-95 active:translate-y-px"
+                    style={{ backgroundColor: "#1b2838" }}
+                  >
+                    <SteamLogo className="h-5 w-5" />
+                    Steam
+                  </button>
                 </div>
 
                 <div className="mt-6 text-center text-xs text-zinc-500">
@@ -726,6 +749,26 @@ function GoogleLogo(props) {
         fill="#EB4335"
         d="M12 4.74c2.25 0 3.77.97 4.63 1.78l3.39-3.31C17.94 1.21 15.24 0 12 0 7.13 0 2.97 2.55 1.3 6.61l3.87 3c.97-2.89 3.66-4.87 6.83-4.87Z"
       />
+    </svg>
+  );
+}
+
+// Official GitHub mark — single-path "Octocat" silhouette. Uses currentColor
+// so it inherits the button's white text colour.
+function GithubLogo(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.13 0 .31.21.67.8.56 4.57-1.53 7.85-5.83 7.85-10.91C23.5 5.65 18.35.5 12 .5Z" />
+    </svg>
+  );
+}
+
+// Official Steam logomark — circle wordmark adapted as monochrome glyph.
+// `currentColor` so it picks up the button's white text colour.
+function SteamLogo(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...props}>
+      <path d="M12 0C5.61 0 .39 4.99.02 11.27l6.43 2.66a3.39 3.39 0 0 1 1.91-.59c.06 0 .12 0 .17.01l2.86-4.14V9.15c0-2.5 2.03-4.52 4.53-4.52s4.52 2.03 4.52 4.52a4.53 4.53 0 0 1-4.69 4.52l-4.07 2.9c0 .05.01.1.01.15a3.41 3.41 0 0 1-6.81.12L1.27 14.9C2.7 19.99 7.41 24 12 24c6.63 0 12-5.37 12-12S18.63 0 12 0ZM7.55 18.21l-1.47-.61a2.54 2.54 0 0 0 1.32 1.27 2.55 2.55 0 0 0 3.34-1.37 2.55 2.55 0 0 0-1.37-3.34 2.55 2.55 0 0 0-1.95.05l1.52.63a1.88 1.88 0 0 1-1.45 3.47Zm10.84-9.05a3.01 3.01 0 0 1-3.01 3.01 3.02 3.02 0 0 1-3.02-3.01 3.02 3.02 0 0 1 3.02-3.02 3.01 3.01 0 0 1 3.01 3.02Zm-5.27-.01a2.26 2.26 0 1 1 4.52 0 2.26 2.26 0 0 1-4.52 0Z" />
     </svg>
   );
 }

@@ -1,6 +1,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useTheme } from "../hooks/useTheme";
 
 /**
  * Spiral-galaxy particle field for /auth.
@@ -40,11 +41,14 @@ function createSpriteTexture() {
   return tex;
 }
 
-function Galaxy() {
+function Galaxy({ isLight }) {
   const groupRef = useRef(null);
   const mouseRef = useRef({ x: 0, y: 0 });
 
   // ─ Geometry seed (lazy useState so react-hooks/purity is happy) ─
+  // Theme-driven palette so the same galaxy reads correctly on either
+  // canvas: bright magenta→cyan additive on near-black for dark mode,
+  // dark slate→violet with normal blending on near-white for light mode.
   const [{ positions, colors }] = useState(() => {
     const COUNT = 2500;
     const BRANCHES = 4;
@@ -54,10 +58,11 @@ function Galaxy() {
     const positions = new Float32Array(COUNT * 3);
     const colors = new Float32Array(COUNT * 3);
 
-    const cIn = new THREE.Color("#ffffff");
-    const cMid1 = new THREE.Color("#7c3aed");
-    const cMid2 = new THREE.Color("#a855f7");
-    const cOut = new THREE.Color("#06b6d4");
+    // Two palettes — dark mode original, light mode dark inks.
+    const cIn = new THREE.Color(isLight ? "#1e293b" : "#ffffff");
+    const cMid1 = new THREE.Color(isLight ? "#5b21b6" : "#7c3aed");
+    const cMid2 = new THREE.Color(isLight ? "#7c3aed" : "#a855f7");
+    const cOut = new THREE.Color(isLight ? "#0e7490" : "#06b6d4");
     const tmp = new THREE.Color();
     const palette = [cIn, cMid1, cMid2, cOut];
 
@@ -147,15 +152,19 @@ function Galaxy() {
           <bufferAttribute attach="attributes-color" args={[colors, 3]} />
         </bufferGeometry>
         <pointsMaterial
+          // Light mode uses NormalBlending so dark particles paint visibly
+          // over the white canvas (additive blending on white just stays
+          // white — particles vanish). Slightly higher opacity in light
+          // because normal blend doesn't accumulate like additive does.
           size={0.08}
           sizeAttenuation
           vertexColors
           map={sprite}
           alphaMap={sprite}
-          opacity={0.6}
+          opacity={isLight ? 0.72 : 0.6}
           depthWrite={false}
           transparent
-          blending={THREE.AdditiveBlending}
+          blending={isLight ? THREE.NormalBlending : THREE.AdditiveBlending}
         />
       </points>
     </group>
@@ -163,14 +172,26 @@ function Galaxy() {
 }
 
 export default function LoginScene3D() {
+  const { theme } = useTheme();
+  const isLight = theme === "light";
+  // Transparent Canvas in light so the underlying bg-app shows through;
+  // opaque black in dark. `key={isLight}` forces a fresh Canvas + material
+  // when the user flips themes — blending mode is fixed at creation, and
+  // Canvas gl options likewise can't be hot-swapped.
   return (
     <Canvas
+      key={isLight ? "light" : "dark"}
       camera={{ position: [0, 2, 8], fov: 60 }}
       dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}
+      gl={{
+        antialias: true,
+        alpha: isLight,
+        powerPreference: "low-power",
+      }}
+      style={{ background: "transparent" }}
     >
-      <color attach="background" args={["#000000"]} />
-      <Galaxy />
+      {!isLight && <color attach="background" args={["#000000"]} />}
+      <Galaxy isLight={isLight} />
     </Canvas>
   );
 }

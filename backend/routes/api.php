@@ -36,6 +36,10 @@ Route::get('/auth/discord/redirect', [SocialAuthController::class, 'redirectToDi
 Route::get('/auth/discord/callback', [SocialAuthController::class, 'handleDiscordCallback']);
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
+Route::get('/auth/github/redirect', [SocialAuthController::class, 'redirectToGithub']);
+Route::get('/auth/github/callback', [SocialAuthController::class, 'handleGithubCallback']);
+Route::get('/auth/steam/redirect', [SocialAuthController::class, 'redirectToSteam']);
+Route::get('/auth/steam/callback', [SocialAuthController::class, 'handleSteamCallback']);
 
 // Public — clicked from a verification email
 Route::get('/auth/verify/{token}', [AuthController::class, 'verify']);

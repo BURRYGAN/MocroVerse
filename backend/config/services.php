@@ -47,6 +47,22 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', 'http://localhost:8000/api/auth/google/callback'),
     ],
 
+    'github' => [
+        'client_id' => env('GITHUB_CLIENT_ID'),
+        'client_secret' => env('GITHUB_CLIENT_SECRET'),
+        'redirect' => env('GITHUB_REDIRECT_URI', 'http://localhost:8000/api/auth/github/callback'),
+    ],
+
+    // Steam uses OpenID 2.0, not OAuth2. socialiteproviders/steam expects the
+    // API key as both client_id and client_secret (the package only consumes
+    // client_secret for profile lookups via the Steam Web API; client_id is
+    // filled so the Socialite config shape matches the other providers).
+    'steam' => [
+        'client_id' => env('STEAM_API_KEY'),
+        'client_secret' => env('STEAM_API_KEY'),
+        'redirect' => env('STEAM_REDIRECT_URI', 'http://localhost:8000/api/auth/steam/callback'),
+    ],
+
     // MocroBot — Google Gemini generative API.
     // The fallback model is tried when the primary returns 429 (rate limit);
     // flash-lite sits in a separate, higher free-tier quota bucket.

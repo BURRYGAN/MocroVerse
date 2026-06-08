@@ -29,7 +29,6 @@ import {
   IconClose,
   IconCopy,
   IconCrosshair,
-  IconDice,
   IconFlag,
   IconPlus,
   IconRefresh,
@@ -264,15 +263,6 @@ function formatRelative(value) {
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   if (diff < 7 * 86400) return `${Math.floor(diff / 86400)}d ago`;
   return d.toLocaleDateString([], { day: "2-digit", month: "short" });
-}
-
-function generatePartyCode(len = 6) {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let out = "";
-  for (let i = 0; i < len; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return out;
 }
 
 function copyText(text) {
@@ -539,17 +529,6 @@ function CreateModal({ open, onClose, onCreated }) {
                 spellCheck={false}
                 className="flex-1 bg-transparent py-2 font-mono text-base font-bold tracking-[0.22em] text-white outline-none placeholder:font-sans placeholder:text-xs placeholder:font-medium placeholder:tracking-normal placeholder:text-zinc-400"
               />
-              <button
-                type="button"
-                onClick={() =>
-                  setForm((prev) => ({ ...prev, party_code: generatePartyCode(6) }))
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-semibold text-zinc-100 transition hover:border-cyan-400/50 hover:text-cyan-200"
-                title="Generate code"
-              >
-                <IconDice className="h-3.5 w-3.5" />
-                Generate
-              </button>
             </div>
             <p className="mt-1 text-[11px] text-zinc-500">
               Other players will copy this and paste it in-game to join your

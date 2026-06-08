@@ -13,6 +13,10 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
         display: ['Orbitron', 'Rajdhani', 'Inter', 'sans-serif'],
+        // "Gaming Bold" pairing from ui-ux-pro-max — Russo One for impact
+        // headlines, Chakra Petch for techy body. Use on brand/hero surfaces.
+        gaming: ['"Russo One"', 'Orbitron', 'Impact', 'sans-serif'],
+        tech: ['"Chakra Petch"', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
@@ -50,11 +54,33 @@ export default {
           amber: '#f59e0b',
           rose: '#fb7185',
         },
+        // ui-ux-pro-max "MocroVerse" design system tokens — kept under their
+        // own namespace so they don't collide with the existing brand scale.
+        // Skill returned: primary #7C3AED, secondary #A78BFA, accent rose
+        // #F43F5E, bg #0F0F23, muted #27273B, border #4C1D95.
+        mv: {
+          primary: '#7C3AED',
+          secondary: '#A78BFA',
+          accent: '#F43F5E',
+          bg: '#0F0F23',
+          muted: '#27273B',
+          border: '#4C1D95',
+        },
       },
       boxShadow: {
         glow: '0 0 30px rgba(124, 58, 237, 0.35)',
         'glow-cyan': '0 0 30px rgba(34, 211, 238, 0.30)',
         'inner-soft': 'inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.4)',
+        // ui-ux-pro-max "Dimensional Layering" — elevation scale referenced
+        // via CSS vars so the same utility class auto-switches per theme.
+        // Dark variant: deeper drop shadows for the near-black canvas.
+        // Light variant: soft slate shadows in 0.06–0.14 alpha range.
+        // Definitions live in src/index.css under `:root, [data-theme='dark']`
+        // and `[data-theme='light']`.
+        'elev-1': 'var(--elev-1)',
+        'elev-2': 'var(--elev-2)',
+        'elev-3': 'var(--elev-3)',
+        'elev-4': 'var(--elev-4)',
       },
       backgroundImage: {
         'grid-faint':

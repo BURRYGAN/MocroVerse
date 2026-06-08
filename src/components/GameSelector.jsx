@@ -36,15 +36,14 @@ export default function GameSelector({ value, onChange }) {
                          : 'border-gray-700 bg-gray-800/50 hover:border-purple-500/50 hover:bg-gray-700/50'
                        }`}
           >
-            {/* Game logo on a colored tile — local file, initial fallback */}
+            {/* Game logo, no tinted background tile — local file, initial
+                fallback. The container keeps its size so the grid layout
+                stays consistent, but is fully transparent so the logo art
+                reads on its own. */}
             <div
-              className="w-14 h-14 overflow-hidden rounded-2xl flex items-center
-                         justify-center transition-transform duration-200
+              className="w-14 h-14 flex items-center justify-center
+                         transition-transform duration-200
                          group-hover:scale-110"
-              style={{
-                backgroundColor: `${game.color}20`,
-                border: `1px solid ${game.color}40`,
-              }}
             >
               {game.logo ? (
                 <img

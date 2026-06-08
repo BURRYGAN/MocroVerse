@@ -14,6 +14,7 @@ import Reporter from "../components/Reporter";
 import BadgePoller from "../components/BadgePoller";
 import MocroBot from "../components/MocroBot";
 import LoginBackground from "../components/LoginBackground";
+import { useTheme } from "../hooks/useTheme";
 import {
   IconBell,
   IconCrosshair,
@@ -86,6 +87,8 @@ export default function MainLayout() {
   const location = useLocation();
   // The /discover 3D experience takes the whole screen — hide both rails.
   const isDiscover = location.pathname === "/discover";
+  const { theme } = useTheme();
+  const isLight = theme === "light";
   const [friends, setFriends] = useState([]);
   const [pending, setPending] = useState([]);
   const [notifications, setNotifications] = useState([]);
@@ -121,21 +124,30 @@ export default function MainLayout() {
       {/* Global spiral-galaxy backdrop — fixed inset-0 z-0. Skipped on
        *  /discover, which renders its own full-screen 3D scene. */}
       {!isDiscover && <LoginBackground />}
-      <div className="pointer-events-none fixed inset-0 bg-grid opacity-[0.6] ambient-pulse" />
+      <div
+        className={`pointer-events-none fixed inset-0 bg-grid ambient-pulse ${
+          isLight ? "opacity-[0.35]" : "opacity-[0.6]"
+        }`}
+      />
       {/* Faint CRT scanlines wash for the HUD feel. */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
-          background:
-            "repeating-linear-gradient(to bottom, transparent, transparent 3px, rgba(168,85,247,0.015) 3px, rgba(168,85,247,0.015) 4px)",
+          background: isLight
+            ? "repeating-linear-gradient(to bottom, transparent, transparent 3px, rgba(15,23,42,0.012) 3px, rgba(15,23,42,0.012) 4px)"
+            : "repeating-linear-gradient(to bottom, transparent, transparent 3px, rgba(168,85,247,0.015) 3px, rgba(168,85,247,0.015) 4px)",
         }}
       />
-      {/* Cinematic vignette so the chrome reads as a console screen. */}
+      {/* Cinematic vignette. Dark: black fade so the chrome reads as a
+          console screen. Light: slate fade at much lower opacity so edges
+          gently recede without turning into a black halo on the warm
+          watercolor canvas. */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse 130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)",
+          background: isLight
+            ? "radial-gradient(ellipse 130% 90% at 50% 50%, transparent 60%, rgba(15,23,42,0.10) 100%)"
+            : "radial-gradient(ellipse 130% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)",
         }}
       />
       <div className="pointer-events-none fixed -top-40 -left-32 h-96 w-96 rounded-full bg-violet-600/15 blur-3xl" />
